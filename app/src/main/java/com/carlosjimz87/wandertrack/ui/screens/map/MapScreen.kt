@@ -144,6 +144,7 @@ internal fun MapScreenContent(
                     visitedCitiesCount = uiState.visitedCitiesCount,
                     modifier = Modifier
                         .align(Alignment.TopStart)
+                        .statusBarsPadding()
                         .padding(16.dp)
                 )
 
