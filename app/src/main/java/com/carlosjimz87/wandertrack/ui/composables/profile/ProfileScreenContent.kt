@@ -44,20 +44,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
-import com.carlosjimz87.wandertrack.domain.models.profile.Achievement
-import com.carlosjimz87.wandertrack.domain.models.profile.ProfileData
 import com.carlosjimz87.wandertrack.ui.composables.auth.PrimaryButton
 import com.carlosjimz87.wandertrack.ui.composables.auth.calculateResponsiveFontSize
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.ui.screens.profile.state.AchievementUiModel
+import com.carlosjimz87.wandertrack.ui.screens.profile.state.ProfileScreenUiState
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProfileScreenContent(
     modifier: Modifier = Modifier,
-    profile: ProfileData,
+    profile: ProfileScreenUiState,
     onEditProfile: () -> Unit,
     onLogout: () -> Unit,
-    avatarUrl: String? = null,
     onDeleteAccountClick: () -> Unit
 ) {
     BoxWithConstraints(
@@ -86,7 +85,7 @@ fun ProfileScreenContent(
             Spacer(Modifier.height(24.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ProfileAvatar(size = avatarSize, fontSize = titleFontSize, url = avatarUrl)
+                ProfileAvatar(size = avatarSize, fontSize = titleFontSize, url = profile.avatarUrl)
                 Spacer(Modifier.width(16.dp))
                 Column {
                     Text(
@@ -176,22 +175,22 @@ fun ProfileScreenContent(
 fun ProfileScreenPreviewAchievements() {
     WanderTrackTheme {
         ProfileScreenContent(
-            profile = ProfileData(
+            profile = ProfileScreenUiState(
                 username = "Explorer123",
                 countriesVisited = 13,
                 citiesVisited = 20,
                 continentsVisited = 4,
                 worldPercent = 7,
                 achievements = listOf(
-                    Achievement("🚩", "First country visited"),
-                    Achievement("5️⃣", "5 countries reached"),
-                    Achievement("🔟", "10 countries reached"),
-                    Achievement("🌍", "20 countries reached"),
-                    Achievement("🎯", "Completed a country"),
-                    Achievement("🏙️", "First city visited"),
-                    Achievement("🔟🏙️", "10 cities reached"),
-                    Achievement("🏙️⭐", "50 cities explored"),
-                    Achievement("🌎", "Visited all continents")
+                    AchievementUiModel("🚩", "First country visited"),
+                    AchievementUiModel("5️⃣", "5 countries reached"),
+                    AchievementUiModel("🔟", "10 countries reached"),
+                    AchievementUiModel("🌍", "20 countries reached"),
+                    AchievementUiModel("🎯", "Completed a country"),
+                    AchievementUiModel("🏙️", "First city visited"),
+                    AchievementUiModel("🔟🏙️", "10 cities reached"),
+                    AchievementUiModel("🏙️⭐", "50 cities explored"),
+                    AchievementUiModel("🌎", "Visited all continents")
                 )
             ),
             onEditProfile = {},
@@ -210,22 +209,22 @@ fun ProfileScreenPreviewAchievements() {
 fun ProfileScreenPreviewAchievementsDark() {
     WanderTrackTheme {
         ProfileScreenContent(
-            profile = ProfileData(
+            profile = ProfileScreenUiState(
                 username = "Explorer123",
                 countriesVisited = 13,
                 citiesVisited = 20,
                 continentsVisited = 4,
                 worldPercent = 7,
                 achievements = listOf(
-                    Achievement("🚩", "First country visited"),
-                    Achievement("5️⃣", "5 countries reached"),
-                    Achievement("🔟", "10 countries reached"),
-                    Achievement("🌍", "20 countries reached"),
-                    Achievement("🎯", "Completed a country"),
-                    Achievement("🏙️", "First city visited"),
-                    Achievement("🔟🏙️", "10 cities reached"),
-                    Achievement("🏙️⭐", "50 cities explored"),
-                    Achievement("🌎", "Visited all continents")
+                    AchievementUiModel("🚩", "First country visited"),
+                    AchievementUiModel("5️⃣", "5 countries reached"),
+                    AchievementUiModel("🔟", "10 countries reached"),
+                    AchievementUiModel("🌍", "20 countries reached"),
+                    AchievementUiModel("🎯", "Completed a country"),
+                    AchievementUiModel("🏙️", "First city visited"),
+                    AchievementUiModel("🔟🏙️", "10 cities reached"),
+                    AchievementUiModel("🏙️⭐", "50 cities explored"),
+                    AchievementUiModel("🌎", "Visited all continents")
                 )
             ),
             onEditProfile = {},

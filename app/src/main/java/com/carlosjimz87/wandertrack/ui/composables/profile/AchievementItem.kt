@@ -17,11 +17,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.carlosjimz87.wandertrack.domain.models.profile.Achievement
+import com.carlosjimz87.wandertrack.ui.screens.profile.state.AchievementUiModel
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @Composable
-fun AchievementItem(achievement: Achievement) {
+fun AchievementItem(achievement: AchievementUiModel) {
     val context = LocalContext.current
 
     Column(
@@ -56,7 +56,7 @@ fun AchievementItem(achievement: Achievement) {
 fun AchievementItemPreviewLight() {
     WanderTrackTheme {
         AchievementItem(
-            achievement = Achievement(
+            achievement = AchievementUiModel(
                 title = "✅",
                 description = "Completed your first trip!"
             )
@@ -74,7 +74,7 @@ fun AchievementItemPreviewLight() {
 fun AchievementItemPreviewDark() {
     WanderTrackTheme {
         AchievementItem(
-            achievement = Achievement(
+            achievement = AchievementUiModel(
                 title = "✅",
                 description = "Completed your first trip!"
             )
