@@ -40,7 +40,7 @@ import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.common.Constants
 import com.carlosjimz87.wandertrack.common.visited
 import com.carlosjimz87.wandertrack.domain.models.map.City
-import com.carlosjimz87.wandertrack.ui.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @Composable
 fun CountryBottomSheetContent(

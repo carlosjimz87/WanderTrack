@@ -9,11 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlosjimz87.wandertrack.R
-import com.carlosjimz87.wandertrack.ui.theme.AccentPink
-import com.carlosjimz87.wandertrack.ui.theme.AccentPinkDark
-import com.carlosjimz87.wandertrack.ui.theme.Black
-import com.carlosjimz87.wandertrack.ui.theme.WanderTrackTheme
-import com.carlosjimz87.wandertrack.ui.theme.White
+import com.carlosjimz87.wandertrack.core.designsystem.theme.AccentPink
+import com.carlosjimz87.wandertrack.core.designsystem.theme.AccentPinkDark
+import com.carlosjimz87.wandertrack.core.designsystem.theme.Black
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.core.designsystem.theme.White
 
 @Composable
 fun AlertButton(
