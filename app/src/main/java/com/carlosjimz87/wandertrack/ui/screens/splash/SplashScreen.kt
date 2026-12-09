@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,8 +34,6 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.common.SetBottomBarColor
 import com.carlosjimz87.wandertrack.ui.screens.splash.viewmodel.SplashViewModel
-import com.carlosjimz87.wandertrack.core.designsystem.theme.AccentPink
-import com.carlosjimz87.wandertrack.core.designsystem.theme.AccentPinkDark
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -50,8 +47,8 @@ fun SplashScreen(
     val animationOffset = (-50).dp
     val logoOffset = animationOffset - 90.dp
     val context = LocalContext.current
-    val isDarkMode = isSystemInDarkTheme()
-    context.SetBottomBarColor(AccentPinkDark)
+    val canvasColor = MaterialTheme.colorScheme.background
+    context.SetBottomBarColor(canvasColor)
 
     // Lottie
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.splash_anim))
@@ -88,7 +85,7 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isDarkMode) AccentPink else AccentPinkDark),
+            .background(canvasColor),
         contentAlignment = Alignment.Center
     ) {
         LottieAnimation(
