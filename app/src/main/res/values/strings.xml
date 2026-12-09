@@ -34,14 +34,14 @@
     <string name="to_visit">To Visit</string>
     <string name="show_less">Show less</string>
     <string name="show_more">Show more</string>
-    <string name="create_account">Create account</string>
-    <string name="create_account_description">Fill the form to create your account</string>
+    <string name="create_account">Create your account</string>
+    <string name="create_account_description">Save your map and pick it up on any device.</string>
     <string name="get_started">Get Started</string>
     <string name="welcome_headline_start">Every place you\'ve been,</string>
     <string name="welcome_headline_end">on one map.</string>
     <string name="welcome_description">Keep the countries and cities you\'ve explored together in one personal atlas.</string>
     <string name="sign_in_prompt">I already have an account</string>
-    <string name="sign_up">Sign Up</string>
+    <string name="sign_up">Create account</string>
     <string name="already_have_account">Already have an account? Sign in</string>
     <string name="google_sign_failed">Google Sign-In init failed</string>
     <string name="sign_in_account">Sign in into your account</string>
@@ -65,6 +65,7 @@
     <string name="error_deleting_account">An error occurred while deleting your account</string>
     <string name="account_deleted_successfully">Your account has been deleted successfully.</string>
     <string name="please_enter_your_password">Please enter your password</string>
+    <string name="password_minimum_hint">Use at least 6 characters.</string>
 
 
 </resources>
