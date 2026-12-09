@@ -10,6 +10,20 @@ import org.junit.Test
 class MapScreenUiStateTest {
 
     @Test
+    fun `maps loading and load error into presentation state`() {
+        val loading = MapUiState(isLoading = true).toScreenUiState()
+        val failed = MapUiState(
+            isLoading = false,
+            errorMessage = "tap error",
+            loadErrorMessage = "load error",
+        ).toScreenUiState()
+
+        assertTrue(loading.isLoading)
+        assertEquals("load error", failed.loadErrorMessage)
+        assertEquals(false, failed.isLoading)
+    }
+
+    @Test
     fun `maps selected country into presentation model without exposing domain entity`() {
         val selectedCountry = Country(
             code = "FR",
