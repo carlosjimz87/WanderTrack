@@ -1,13 +1,7 @@
 package com.carlosjimz87.wandertrack.ui.composables.profile
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,21 +9,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
-import com.carlosjimz87.wandertrack.ui.composables.auth.PrimaryButton
-import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 
 @Composable
 fun ProfileButtons(
@@ -37,52 +31,70 @@ fun ProfileButtons(
     onDeleteAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        OutlinedButton(
-            onClick = onDeleteAccountClick,
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(R.string.delete_account),
-                tint = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(R.string.delete_account), style = MaterialTheme.typography.headlineSmall)
-        }
+    val atlasColors = LocalAtlasColors.current
 
-        PrimaryButton(
-            text = stringResource(R.string.logout),
-            onClick = onLogoutClick
+    Column(modifier = modifier) {
+        Text(
+            text = stringResource(R.string.account),
+            style = MaterialTheme.typography.titleLarge,
+            color = atlasColors.textPrimary
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AuthButtonsPreview() {
-    WanderTrackTheme {
-        Box(
-            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+        Spacer(Modifier.height(12.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = atlasColors.surfaceRaised
         ) {
-            ProfileButtons(
-                onLogoutClick = {},
-                onDeleteAccountClick = {}
-            )
+            Column {
+                TextButton(
+                    onClick = onLogoutClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .padding(horizontal = 12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                        contentDescription = null,
+                        tint = atlasColors.textPrimary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        text = stringResource(R.string.logout),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = atlasColors.textPrimary
+                    )
+                }
+                HorizontalDivider(color = atlasColors.surfaceSunken)
+                TextButton(
+                    onClick = onDeleteAccountClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .padding(horizontal = 12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = atlasColors.statusError,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        text = stringResource(R.string.delete_account),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = atlasColors.statusError
+                    )
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = atlasColors.textTertiary
+                    )
+                }
+            }
         }
     }
 }

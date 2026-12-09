@@ -67,6 +67,7 @@ fun ProfileScreen(
 
     ProfileScreenContent(
         profile = profile,
+        onBack = onBack,
         onEditProfile = { /* TODO Edit */ },
         onLogout = {
             authViewModel.logout()
