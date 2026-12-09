@@ -26,7 +26,8 @@ import com.carlosjimz87.wandertrack.ui.composables.bottomsheet.CountryBottomShee
 import com.carlosjimz87.wandertrack.ui.composables.map.MapCanvas
 import com.carlosjimz87.wandertrack.ui.composables.map.MapHeaderInfo
 import com.carlosjimz87.wandertrack.ui.composables.map.ProfileIconButton
-import com.carlosjimz87.wandertrack.ui.screens.map.state.MapUiState
+import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
+import com.carlosjimz87.wandertrack.ui.screens.map.state.toScreenUiState
 import com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModel
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
@@ -47,7 +48,7 @@ fun MapScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     MapScreenContent(
-        uiState = uiState,
+        uiState = uiState.toScreenUiState(),
         onProfileClick = onProfileClick,
         onMapClick = { viewModel.onMapClick(it) },
         onUserMove = viewModel::notifyUserMovedMap,
@@ -61,7 +62,7 @@ fun MapScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MapScreenContent(
-    uiState: MapUiState,
+    uiState: MapScreenUiState,
     onProfileClick: () -> Unit,
     onMapClick: (LatLng) -> Unit,
     onUserMove: (CameraPosition) -> Unit,
@@ -113,10 +114,7 @@ internal fun MapScreenContent(
                 val country = uiState.selectedCountry
                 if (country != null) {
                     CountryBottomSheetContent(
-                        countryName = country.name,
-                        countryCode = country.code,
-                        countryVisited = country.visited,
-                        countryCities = country.cities,
+                        country = country,
                         onToggleCityVisited = { cityName -> onToggleCityVisited(country.code, cityName) },
                         onToggleVisited = onToggleCountryVisited,
                     )
@@ -129,20 +127,19 @@ internal fun MapScreenContent(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 MapCanvas(
-                    countries = uiState.countries,
                     visitedCountryCodes = uiState.visitedCountryCodes,
                     countryBorders = uiState.countryBorders,
                     cameraPositionState = cameraPositionState,
                     onMapClick = onMapClick,
                     onUserMove = { onUserMove(cameraPositionState.position) },
                     isSameCountrySelected = isSameCountrySelected,
-                    selectedCountry = uiState.selectedCountry
+                    selectedCountryCode = uiState.selectedCountry?.code
                 )
 
                 MapHeaderInfo(
-                    selectedCountry = uiState.selectedCountry,
+                    selectedCountryName = uiState.selectedCountry?.name,
                     visitedCountriesCount = uiState.visitedCountryCodes.size,
-                    visitedCitiesCount = uiState.selectedCountry?.cities?.count { it.visited } ?: 0,
+                    visitedCitiesCount = uiState.visitedCitiesCount,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(16.dp)

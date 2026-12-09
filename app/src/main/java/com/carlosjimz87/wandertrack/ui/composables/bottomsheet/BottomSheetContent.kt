@@ -32,35 +32,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
-import com.carlosjimz87.wandertrack.common.Constants
-import com.carlosjimz87.wandertrack.common.visited
-import com.carlosjimz87.wandertrack.domain.models.map.City
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.ui.screens.map.model.CityRowUiModel
+import com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModel
 
 @Composable
 fun CountryBottomSheetContent(
-    countryName: String,
-    countryCode: String,
-    countryVisited: Boolean,
-    countryCities: List<City>,
+    country: CountrySheetUiModel,
     onToggleCityVisited: (String) -> Unit,
     onToggleVisited: (String) -> Unit
 ) {
     val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
-    val visitedCities by remember(countryCities) {
-        mutableStateOf(countryCities.visited())
+    val visitedCities = remember(country.cities) { country.cities.filter(CityRowUiModel::visited) }
+    val previewCities = remember(visitedCities) { visitedCities.take(3) }
+    val toggleCity: (CityRowUiModel) -> Unit = { onToggleCityVisited(it.name) }
+    val hasMoreThanThreeCities = remember(country.cities, visitedCities) {
+        country.cities.size > 3 || visitedCities.size > 3
     }
-    val previewCities by remember(visitedCities) {
-        mutableStateOf(visitedCities.take(3))
-    }
-    val toggleCity: (City) -> Unit = { onToggleCityVisited(it.name) }
-    val hasMoreThanThreeCities = remember { countryCities.size > 3 || visitedCities.size > 3 }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -71,7 +64,7 @@ fun CountryBottomSheetContent(
             .animateContentSize()
     ) {
         Text(
-            text = countryName,
+            text = country.name,
             style = MaterialTheme.typography.displayLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -79,7 +72,7 @@ fun CountryBottomSheetContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        VisitedButton(onToggleVisited, countryCode, countryVisited)
+        VisitedButton(onToggleVisited, country.code, country.visited)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -96,13 +89,13 @@ fun CountryBottomSheetContent(
                         .fillMaxWidth()
                         .heightIn(max = 280.dp)
                 ) {
-                    itemsIndexed(countryCities, key = { _, city -> city.name }) { index, city ->
+                    itemsIndexed(country.cities, key = { _, city -> city.name }) { index, city ->
                         CityRow(
                             cityName = city.name,
                             isVisited = city.visited,
                             onToggle = { toggleCity(city) }
                         )
-                        if (index != countryCities.size - 1) {
+                        if (index != country.cities.size - 1) {
                             HorizontalDivider(
                                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                             )
@@ -134,12 +127,13 @@ fun CountryBottomSheetContent(
 @Composable
 private fun CountryBottomSheetContentPreview() {
     WanderTrackTheme {
-        val country = Constants.countries[0]
         CountryBottomSheetContent(
-            countryName = country.name,
-            countryCode = country.code,
-            countryVisited = country.visited,
-            countryCities = country.cities,
+            country = CountrySheetUiModel(
+                code = "FR",
+                name = "France",
+                visited = true,
+                cities = listOf(CityRowUiModel("Paris", true), CityRowUiModel("Lyon", false)),
+            ),
             onToggleCityVisited = {},
             onToggleVisited = {}
         )
@@ -151,12 +145,13 @@ private fun CountryBottomSheetContentPreview() {
 @Composable
 private fun CountryBottomSheetContentPreview2() {
     WanderTrackTheme {
-        val country = Constants.countries[1]
         CountryBottomSheetContent(
-            countryName = country.name,
-            countryCode = country.code,
-            countryVisited = country.visited,
-            countryCities = country.cities,
+            country = CountrySheetUiModel(
+                code = "ES",
+                name = "Spain",
+                visited = false,
+                cities = listOf(CityRowUiModel("Madrid", false), CityRowUiModel("Barcelona", true)),
+            ),
             onToggleCityVisited = {},
             onToggleVisited = {}
         )
