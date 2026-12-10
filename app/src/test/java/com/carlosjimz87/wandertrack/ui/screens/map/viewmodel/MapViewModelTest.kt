@@ -16,10 +16,12 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import io.mockk.Runs
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -110,6 +112,43 @@ class MapViewModelTest {
         assertEquals(2, st.countries.size)
         assertTrue("US" in st.visitedCountryCodes, "US debe estar visitado")
         assertFalse("FR" in st.visitedCountryCodes, "FR no debe estar visitado")
+    }
+
+    @Test
+    fun `retryLoad clears error reloads data and exits loading state`() = runTest {
+        val retryCountriesUseCase = mockk<GetCountriesUseCase>()
+        val retryResult = CompletableDeferred<List<Country>>()
+        var calls = 0
+        coEvery { retryCountriesUseCase.execute("retryUser") } coAnswers {
+            calls++
+            if (calls == 1) throw IllegalStateException("offline")
+            retryResult.await()
+        }
+
+        val retryViewModel = MapViewModel(
+            userId = "retryUser",
+            getCountriesUseCase = retryCountriesUseCase,
+            getCountryGeometriesUseCase = getCountryGeometriesUseCase,
+            updateCountryVisitedUseCase = updateCountryVisitedUseCase,
+            updateCityVisitedUseCase = updateCityVisitedUseCase,
+            mapRepo = mapRepository,
+        )
+
+        val failed = retryViewModel.uiState.first { !it.isLoading && it.loadErrorMessage == "offline" }
+        assertEquals("offline", failed.loadErrorMessage)
+
+        retryViewModel.retryLoad()
+        val retrying = retryViewModel.uiState.first { it.isLoading && it.loadErrorMessage == null }
+        assertTrue(retrying.isLoading)
+        assertEquals(null, retrying.loadErrorMessage)
+
+        retryResult.complete(
+            listOf(Country(code = "ES", name = "Spain", continent = "Europe", visited = false, cities = emptyList()))
+        )
+        val recovered = retryViewModel.uiState.first { !it.isLoading && it.countries.any { country -> country.code == "ES" } }
+        assertEquals(listOf("ES"), recovered.countries.map { it.code })
+        assertEquals(null, recovered.loadErrorMessage)
+        coVerify(exactly = 2) { retryCountriesUseCase.execute("retryUser") }
     }
 
     @Test
