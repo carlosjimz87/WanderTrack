@@ -80,7 +80,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up JDK 17
+      - name: Set up JDK 25 for Firebase Emulator Suite
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -123,8 +123,8 @@ jobs:
       - name: Cache Android API 35 Google APIs image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/Library/Android/sdk/system-images/android-35/google_apis/x86_64
-          key: android-image-${{ runner.os }}-api35-google-apis-x86_64
+          path: ~/Library/Android/sdk/system-images/android-35/google_atd/x86_64
+          key: android-image-${{ runner.os }}-api35-google-atd-x86_64
 
       - name: Install pinned Maestro CLI and verify checksum
         run: |
@@ -149,7 +149,7 @@ jobs:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: '60000'
         with:
           api-level: 35
-          target: google_apis
+          target: google_atd
           arch: x86_64
           profile: pixel_2
           cores: 4
@@ -157,13 +157,13 @@ jobs:
           heap-size: 1024M
           emulator-boot-timeout: 300
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -accel on
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -accel on
           script: bash .github/scripts/run-maestro-regression.sh
 
       - name: Collect diagnostic logs on failure
         if: failure()
         run: |
-          timeout 30s adb logcat -d >> "$RUNNER_TEMP/android-logcat.txt" 2>&1 || true
+          python3 .github/scripts/capture-android-diagnostics.py "$RUNNER_TEMP"
 
       - name: Publish Maestro/Android diagnostics on failure
         if: failure()

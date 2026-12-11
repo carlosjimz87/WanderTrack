@@ -3,7 +3,7 @@
 The `Android regression` workflow runs on pull requests targeting `main`, pushes to `main`, and manual dispatches. Pull requests must pass both required GitHub checks before merge:
 
 - `Unit tests (DevDebug)` — executes the existing `testDevDebugUnitTest` suite and builds the CI-only debug APK in one Gradle invocation.
-- `Maestro E2E (Firebase Emulator, API 35)` — installs that exact APK on an API 35 Android emulator and runs the UI flows below against local Firebase Auth and Firestore emulators.
+- `Maestro E2E (Firebase Emulator, API 35)` — installs that exact APK on an API 35 Google APIs Android Test Device (ATD) emulator and runs the UI flows below against local Firebase Auth and Firestore emulators.
 
 ## Coverage
 
@@ -29,7 +29,7 @@ Then install/run the UI suite using the Firebase Emulator Suite and Maestro CLI 
 bash .github/scripts/run-maestro-regression.sh
 ```
 
-The Maestro job uses a standard macOS Intel hosted runner with hardware-accelerated API 35 emulation; the Android system image is cached between runs. This avoids Linux TCG fallback, which failed to boot reliably on the runner. Do not lower API level, remove a theme/flow, or treat a timeout as a passing test to work around runner slowness.
+The Maestro job uses a standard macOS Intel hosted runner with hardware-accelerated API 35 emulation and the smaller Google APIs ATD image; the system image is cached between runs. The full Google APIs image failed to boot before Android became available within the runner limit. Do not lower API level, remove a theme/flow, or treat a timeout as a passing test to work around runner slowness.
 
 ## Not covered by these checks
 

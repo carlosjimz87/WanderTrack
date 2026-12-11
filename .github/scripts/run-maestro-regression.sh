@@ -4,9 +4,7 @@ set -euo pipefail
 capture_failure_diagnostics() {
     local exit_code=$?
     if [[ $exit_code -ne 0 && -n "${RUNNER_TEMP:-}" ]]; then
-        mkdir -p "$RUNNER_TEMP"
-        timeout 20s adb logcat -d > "$RUNNER_TEMP/android-logcat.txt" 2>&1 || true
-        timeout 20s adb shell dumpsys package > "$RUNNER_TEMP/package-service.txt" 2>&1 || true
+        python3 .github/scripts/capture-android-diagnostics.py "$RUNNER_TEMP" || true
     fi
     return "$exit_code"
 }
