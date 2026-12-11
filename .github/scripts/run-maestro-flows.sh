@@ -4,7 +4,7 @@ set -euo pipefail
 readonly PROJECT_ID="demo-wandertrack-ci"
 readonly LOGIN_EMAIL="ci-map@example.test"
 readonly TEST_PASSWORD="WanderTrack-ci-only-123!"
-readonly MAESTRO="$HOME/.maestro/bin/maestro"
+readonly MAESTRO="${MAESTRO_BIN:-$HOME/.maestro/bin/maestro}"
 
 export FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"
 export NODE_PATH="$(npm root --global)"

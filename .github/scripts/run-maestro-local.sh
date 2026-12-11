@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Run the same unit/build and Maestro/Firebase Emulator regression locally.
+
+Usage: bash .github/scripts/run-maestro-local.sh [--avd AVD_NAME]
+
+An already running Android Studio emulator/device is reused. If none is connected,
+the script starts the named AVD, or the first installed AVD when --avd is omitted.
+Override SDK/tool paths with ANDROID_SDK_ROOT, MAESTRO_BIN and FIREBASE_BIN.
+EOF
+}
+
+avd_name=""
+while (($#)); do
+    case "$1" in
+        --avd)
+            [[ $# -ge 2 ]] || { usage >&2; exit 2; }
+            avd_name="$2"
+            shift 2
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            usage >&2
+            exit 2
+            ;;
+    esac
+done
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$repo_root"
+
+sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
+export ANDROID_HOME="$sdk_root"
+export ANDROID_SDK_ROOT="$sdk_root"
+export PATH="$sdk_root/platform-tools:$sdk_root/emulator:$PATH"
+
+for tool in java node npm adb emulator; do
+    command -v "$tool" >/dev/null || { echo "Missing required tool: $tool" >&2; exit 1; }
+done
+
+firebase_bin="${FIREBASE_BIN:-$(command -v firebase || true)}"
+maestro_bin="${MAESTRO_BIN:-$HOME/.maestro/bin/maestro}"
+[[ -x "$firebase_bin" ]] || { echo "Firebase CLI not found; install firebase-tools 15.39.0 or set FIREBASE_BIN." >&2; exit 1; }
+[[ -x "$maestro_bin" ]] || { echo "Maestro CLI not found; install Maestro 2.13.0 or set MAESTRO_BIN." >&2; exit 1; }
+
+firebase_version="$("$firebase_bin" --version | head -n 1)"
+maestro_version="$("$maestro_bin" --version 2>&1 | head -n 1)"
+[[ "$firebase_version" == "15.39.0" ]] || { echo "Expected Firebase CLI 15.39.0, found $firebase_version" >&2; exit 1; }
+[[ "$maestro_version" == *"2.13.0"* ]] || { echo "Expected Maestro CLI 2.13.0, found $maestro_version" >&2; exit 1; }
+
+if [[ -e secrets.keystore || -e ci-unused-release-key.jks || -e app/google-services.json ]]; then
+    echo "Refusing to overwrite local signing or Google Services configuration. Move it aside, then retry." >&2
+    exit 1
+fi
+
+emulator_pid=""
+temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/wandertrack-maestro.XXXXXX")"
+cleanup() {
+    local result=$?
+    rm -f secrets.keystore ci-unused-release-key.jks app/google-services.json
+    if [[ -n "$emulator_pid" ]] && kill -0 "$emulator_pid" 2>/dev/null; then
+        kill "$emulator_pid" 2>/dev/null || true
+        wait "$emulator_pid" 2>/dev/null || true
+    fi
+    rm -rf "$temp_dir"
+    exit "$result"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+device="$(adb devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')"
+if [[ -z "$device" ]]; then
+    if [[ -z "$avd_name" ]]; then
+        avd_name="$(emulator -list-avds | head -n 1)"
+    fi
+    [[ -n "$avd_name" ]] || { echo "No Android Studio AVD found; create one in Device Manager or connect a device." >&2; exit 1; }
+    echo "Starting Android Studio AVD: $avd_name"
+    emulator -avd "$avd_name" -no-snapshot-load -no-boot-anim >"$temp_dir/emulator.log" 2>&1 &
+    emulator_pid=$!
+    adb wait-for-device
+    booted=false
+    for _ in {1..120}; do
+        if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; then
+            booted=true
+            break
+        fi
+        sleep 5
+    done
+    if [[ "$booted" != true ]]; then
+        cat "$temp_dir/emulator.log" >&2
+        echo "Android emulator did not finish booting within 10 minutes." >&2
+        exit 1
+    fi
+fi
+
+echo "Using Android device: ${device:-$(adb devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')}"
+bash .github/scripts/create-ci-android-config.sh
+./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --build-cache --parallel
+
+export MAESTRO_BIN="$maestro_bin"
+export RUNNER_TEMP="$temp_dir"
+bash .github/scripts/run-maestro-regression.sh

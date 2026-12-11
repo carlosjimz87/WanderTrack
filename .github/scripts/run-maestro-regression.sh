@@ -36,7 +36,7 @@ if ! adb install -r "$apk"; then
     adb install -r "$apk"
 fi
 
-firebase emulators:exec \
+"${FIREBASE_BIN:-firebase}" emulators:exec \
     --only auth,firestore \
     --project demo-wandertrack-ci \
     --config firebase.ci.json \

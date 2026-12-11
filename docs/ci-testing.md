@@ -16,20 +16,19 @@ The Firebase Auth account is synthetic and seeded only into the local emulator. 
 
 ## Run locally
 
-From the repository root, use JDK 17 for Gradle, Android SDK 36/build-tools 36.0.0, Node.js 22, Maestro CLI 2.13.0, Firebase CLI 15.39.0, and a JDK 25 runtime for Firebase Emulator Suite. Have an API 35 emulator or device available:
+The same unit tests and Maestro/Firebase Emulator flows can run against an Android Studio AVD or a connected device. Use JDK 21 (verified locally), Android SDK 36/build-tools 36.0.0, Node.js 22, Maestro CLI 2.13.0, and Firebase CLI 15.39.0. Firebase CLI 16 will require Java 25. Android Studio's bundled emulator/SDK is used; if no device is already running, the script starts the first AVD, or the one named with `--avd`:
 
 ```bash
-bash .github/scripts/create-ci-android-config.sh
-./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --build-cache --parallel
+bash .github/scripts/run-maestro-local.sh
+# Optional: choose a specific Android Studio AVD
+bash .github/scripts/run-maestro-local.sh --avd Medium_Phone
 ```
 
-Then install/run the UI suite using the Firebase Emulator Suite and Maestro CLI versions pinned in `.github/workflows/android-regression.yml`:
+Set `ANDROID_SDK_ROOT` (or `ANDROID_HOME`) if Android Studio's SDK is not at the default path. Existing running emulators are reused. The script creates only synthetic CI Firebase/signing configuration, builds the same APK, starts the local Auth/Firestore emulators and runs the same four theme/flow combinations. It removes the temporary configuration afterward and refuses to overwrite an existing local `google-services.json` or signing file. It does not connect to production Firebase or require Maps credentials.
 
-```bash
-bash .github/scripts/run-maestro-regression.sh
-```
+The GitHub workflow is already self-contained: it creates an Android emulator inside the Maestro job, installs the APK artifact from the unit/build job, starts Firebase emulators in that same job, and runs Maestro there. It does not use a Mac runner or a device-cloud provider. The efficiency measures are the compact Google APIs ATD image, cached system image/Firebase/Maestro/Gradle dependencies, and sharing the built APK rather than compiling it again.
 
-The Maestro job uses a standard Ubuntu x64 hosted runner with API 35 and the smaller Google APIs ATD image; the system image is cached between runs. GitHub-hosted macOS did not expose Hypervisor.framework, and its Linux ARM64 runner lacked a compatible emulator/ADB toolchain. This runner uses explicitly enabled QEMU TCG when KVM is unavailable. The earlier full Google APIs x64 image did not boot within the runner limit. Do not lower API level, remove a theme/flow, or treat a timeout as a passing test to work around runner slowness.
+The remaining blocker is the hosted runner's virtualization, not workflow layout: GitHub-hosted macOS did not expose Hypervisor.framework, Linux ARM64 lacked a compatible emulator/ADB toolchain, and standard Ubuntu x64 did not provide usable KVM. QEMU TCG is enabled as the self-contained fallback, but the latest attempt booted slowly and then lost ADB before any Maestro flow. So local execution is available with Android Studio now; remote E2E is still not verified/passing on GitHub-hosted runners. Do not lower API level, remove a theme/flow, or treat a timeout as a pass. If GitHub's runner substrate continues to fail, a free self-hosted runner or paid device service would be a separate infrastructure choice—not a change needed for local test execution.
 
 ## Not covered by these checks
 
