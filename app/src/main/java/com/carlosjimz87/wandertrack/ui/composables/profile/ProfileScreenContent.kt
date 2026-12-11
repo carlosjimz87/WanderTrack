@@ -48,7 +48,7 @@ import com.carlosjimz87.wandertrack.domain.models.profile.Achievement
 import com.carlosjimz87.wandertrack.domain.models.profile.ProfileData
 import com.carlosjimz87.wandertrack.ui.composables.auth.PrimaryButton
 import com.carlosjimz87.wandertrack.ui.composables.auth.calculateResponsiveFontSize
-import com.carlosjimz87.wandertrack.ui.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

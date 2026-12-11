@@ -29,8 +29,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.ui.composables.auth.PrimaryButton
-import com.carlosjimz87.wandertrack.ui.theme.WanderTrackTheme
-import com.carlosjimz87.wandertrack.ui.theme.White
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.core.designsystem.theme.White
 
 @Composable
 fun ProfileButtons(

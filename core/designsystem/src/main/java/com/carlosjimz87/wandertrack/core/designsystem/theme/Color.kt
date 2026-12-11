@@ -1,4 +1,4 @@
-package com.carlosjimz87.wandertrack.ui.theme
+package com.carlosjimz87.wandertrack.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 

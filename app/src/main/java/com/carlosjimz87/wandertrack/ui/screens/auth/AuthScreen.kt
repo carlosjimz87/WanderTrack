@@ -27,7 +27,7 @@ import com.carlosjimz87.wandertrack.common.SetBottomBarColor
 import com.carlosjimz87.wandertrack.ui.composables.auth.AuthButtons
 import com.carlosjimz87.wandertrack.ui.composables.auth.PlanetAndLogo
 import com.carlosjimz87.wandertrack.ui.composables.auth.calculateResponsiveFontSize
-import com.carlosjimz87.wandertrack.ui.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @Composable
 fun AuthScreen(

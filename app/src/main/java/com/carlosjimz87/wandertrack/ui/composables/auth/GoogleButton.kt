@@ -24,7 +24,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
-import com.carlosjimz87.wandertrack.ui.theme.Black
+import com.carlosjimz87.wandertrack.core.designsystem.theme.Black
 
 @Composable
 fun GoogleButton(

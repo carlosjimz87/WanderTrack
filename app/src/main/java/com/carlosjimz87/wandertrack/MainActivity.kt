@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.carlosjimz87.wandertrack.navigation.AppNavigation
-import com.carlosjimz87.wandertrack.ui.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

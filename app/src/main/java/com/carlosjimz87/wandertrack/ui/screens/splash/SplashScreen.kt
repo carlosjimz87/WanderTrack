@@ -35,8 +35,8 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.common.SetBottomBarColor
 import com.carlosjimz87.wandertrack.ui.screens.splash.viewmodel.SplashViewModel
-import com.carlosjimz87.wandertrack.ui.theme.AccentPink
-import com.carlosjimz87.wandertrack.ui.theme.AccentPinkDark
+import com.carlosjimz87.wandertrack.core.designsystem.theme.AccentPink
+import com.carlosjimz87.wandertrack.core.designsystem.theme.AccentPinkDark
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
