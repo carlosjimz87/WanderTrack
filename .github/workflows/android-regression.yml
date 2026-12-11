@@ -97,7 +97,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
 
-      - name: Select Android Studio SDK and install the matching API 37 image
+      - name: Select and validate the pre-provisioned Android Studio API 37 SDK
         run: |
           sdk_root="$HOME/Library/Android/sdk"
           export PATH="$sdk_root/platform-tools:$sdk_root/emulator:$sdk_root/cmdline-tools/latest/bin:$PATH"
@@ -106,10 +106,12 @@ jobs:
           echo "$sdk_root/platform-tools" >> "$GITHUB_PATH"
           echo "$sdk_root/emulator" >> "$GITHUB_PATH"
           echo "$sdk_root/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          sdkmanager --install \
-            'platform-tools' \
-            'emulator' \
-            'system-images;android-37.0;google_apis_playstore;arm64-v8a'
+          test -x "$sdk_root/platform-tools/adb" || { echo 'Android Studio platform-tools are missing from the self-hosted runner' >&2; exit 1; }
+          test -x "$sdk_root/emulator/emulator" || { echo 'Android Studio emulator is missing from the self-hosted runner' >&2; exit 1; }
+          test -f "$sdk_root/system-images/android-37.0/google_apis_playstore/arm64-v8a/source.properties" || {
+            echo 'Android Studio API 37 arm64 system image is missing; provision it in Android Studio before running this workflow' >&2
+            exit 1
+          }
           if ! emulator -list-avds | grep -Fxq 'Medium_Phone_API_37.0'; then
             echo no | avdmanager create avd --force \
               --name Medium_Phone_API_37.0 \
