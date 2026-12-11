@@ -135,6 +135,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          env: ANDROID_I_WANT_MY_TCG=yes
           script: bash .github/scripts/run-maestro-regression.sh
 
       - name: Collect diagnostic logs on failure
