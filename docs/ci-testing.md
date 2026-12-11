@@ -12,7 +12,7 @@ The unit suite covers the app's existing models, ViewModels, and data-layer beha
 - Email validation and the login screen, under both system light and dark themes.
 - Successful email/password login to the map screen and its profile entry point, under both themes.
 
-The Firebase Auth account is synthetic and seeded only into the local emulator. Firestore uses the repository's actual `firestore.rules`. No production Firebase or Maps credentials are needed in CI. The test APK is transferred from the build job rather than rebuilt, avoiding duplicate Gradle work and making the UI test use the artifact produced alongside the unit run. Gradle, Firebase Emulator, and Maestro downloads are cached/pinned where supported; Maestro's archive is SHA-256 verified.
+The Firebase Auth account is synthetic and seeded only into the local emulator. Firestore uses the repository's actual `firestore.rules`. No production Firebase or Maps credentials are needed in CI. The test APK is transferred from the build job rather than rebuilt, avoiding duplicate Gradle work and making the UI test use the artifact produced alongside the unit run. Gradle, Firebase Emulator, Maestro, and Android system image downloads are cached/pinned where supported; Gradle can write to a PR-scoped cache (isolated to reruns of that PR), and Maestro's archive is SHA-256 verified.
 
 ## Run locally
 
