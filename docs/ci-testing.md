@@ -29,7 +29,7 @@ Then install/run the UI suite using the Firebase Emulator Suite and Maestro CLI 
 bash .github/scripts/run-maestro-regression.sh
 ```
 
-The Maestro job uses a standard Ubuntu ARM64 hosted runner with API 35 and the smaller Google APIs ATD image; the system image is cached between runs. This keeps the emulator and runner architecture aligned and lets the emulator use KVM where GitHub exposes it, falling back only to explicitly enabled QEMU TCG when necessary. Linux x64 TCG and GitHub macOS runners without nested virtualization did not boot Android within the runner limit. Do not lower API level, remove a theme/flow, or treat a timeout as a passing test to work around runner slowness.
+The Maestro job uses a standard Ubuntu x64 hosted runner with API 35 and the smaller Google APIs ATD image; the system image is cached between runs. GitHub-hosted macOS did not expose Hypervisor.framework, and its Linux ARM64 runner lacked a compatible emulator/ADB toolchain. This runner uses explicitly enabled QEMU TCG when KVM is unavailable. The earlier full Google APIs x64 image did not boot within the runner limit. Do not lower API level, remove a theme/flow, or treat a timeout as a passing test to work around runner slowness.
 
 ## Not covered by these checks
 

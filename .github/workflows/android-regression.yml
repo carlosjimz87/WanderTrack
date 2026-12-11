@@ -74,7 +74,7 @@ jobs:
   maestro-regression:
     name: Maestro E2E (Firebase Emulator, API 35)
     needs: unit-tests
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Check out source
@@ -123,8 +123,8 @@ jobs:
       - name: Cache Android API 35 Google APIs image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /usr/local/lib/android/sdk/system-images/android-35/google_atd/arm64-v8a
-          key: android-image-${{ runner.os }}-api35-google-atd-arm64-v8a
+          path: ~/.android/sdk/system-images/android-35/google_atd/x86_64
+          key: android-image-${{ runner.os }}-api35-google-atd-x86_64
 
       - name: Install pinned Maestro CLI and verify checksum
         run: |
@@ -151,14 +151,14 @@ jobs:
         with:
           api-level: 35
           target: google_atd
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_2
           cores: 4
           ram-size: 4096M
           heap-size: 1024M
           emulator-boot-timeout: 300
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -accel off
           script: bash .github/scripts/run-maestro-regression.sh
 
       - name: Collect diagnostic logs on failure

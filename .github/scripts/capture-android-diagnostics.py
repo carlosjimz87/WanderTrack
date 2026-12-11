@@ -20,6 +20,8 @@ def capture(output_dir: Path, filename: str, command: list[str]) -> None:
             )
     except FileNotFoundError as error:
         path.write_text(f"Diagnostic command unavailable: {error}\n", encoding="utf-8")
+    except OSError as error:
+        path.write_text(f"Diagnostic command failed to execute: {error}\n", encoding="utf-8")
     except subprocess.TimeoutExpired:
         with path.open("a", encoding="utf-8") as output:
             output.write("Diagnostic command timed out after 20 seconds.\n")
