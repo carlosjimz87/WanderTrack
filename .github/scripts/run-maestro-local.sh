@@ -119,6 +119,10 @@ if [[ -z "$device" ]]; then
     fi
 fi
 
+if [[ -n "$gha_runner_temp" && -s "$gha_runner_temp/emulator-launch-started" ]]; then
+    bash .github/scripts/report-emulator-boot-time.sh
+fi
+
 echo "Using Android device: ${device:-$(adb devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')}"
 bash .github/scripts/create-ci-android-config.sh
 if [[ "$skip_build" != true ]]; then

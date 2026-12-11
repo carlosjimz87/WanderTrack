@@ -191,12 +191,7 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           pre-emulator-launch-script: echo "$(date +%s)" > "$RUNNER_TEMP/emulator-launch-started"
-          script: |
-            bash .github/scripts/report-emulator-boot-time.sh
-            bash .github/scripts/run-maestro-local.sh \
-              --avd "wandertrack-api-${ANDROID_API_LEVEL}" \
-              --skip-build \
-              --apk app/build/outputs/apk/ci/debug/app-ci-debug.apk
+          script: bash .github/scripts/run-maestro-local.sh --avd "wandertrack-api-${ANDROID_API_LEVEL}" --skip-build --apk app/build/outputs/apk/ci/debug/app-ci-debug.apk
 
       - name: Capture Android diagnostics
         if: always()
