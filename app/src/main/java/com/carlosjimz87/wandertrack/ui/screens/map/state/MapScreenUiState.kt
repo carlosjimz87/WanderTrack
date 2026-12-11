@@ -9,6 +9,7 @@ import com.google.android.gms.maps.model.LatLngBounds
 /** Immutable map presentation contract consumed by Compose, independent of business entities. */
 data class MapScreenUiState(
     val isLoading: Boolean = true,
+    val loadErrorMessage: String? = null,
     val visitedCountryCodes: Set<String> = emptySet(),
     val selectedCountry: CountrySheetUiModel? = null,
     val countryBorders: Map<String, CountryGeometry> = emptyMap(),
@@ -21,6 +22,7 @@ data class MapScreenUiState(
 
 fun MapUiState.toScreenUiState() = MapScreenUiState(
     isLoading = isLoading,
+    loadErrorMessage = loadErrorMessage,
     visitedCountryCodes = visitedCountryCodes,
     selectedCountry = selectedCountry?.toSheetUiModel(),
     countryBorders = countryBorders,

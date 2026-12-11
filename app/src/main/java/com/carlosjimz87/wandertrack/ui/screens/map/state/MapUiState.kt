@@ -22,6 +22,7 @@ data class MapUiState(
     // Optional UX flags
     val isResolvingTap: Boolean = false,
     val errorMessage: String? = null,
+    val loadErrorMessage: String? = null,
 ) {
     val selectedCountryBorders: CountryGeometry? = selectedCountry?.let { countryBorders[it.code] }
 }

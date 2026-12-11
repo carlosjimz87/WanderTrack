@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.ui.composables.bottomsheet.CountryBottomSheetContent
 import com.carlosjimz87.wandertrack.ui.composables.map.MapCanvas
+import com.carlosjimz87.wandertrack.ui.composables.map.MapDataStatus
 import com.carlosjimz87.wandertrack.ui.composables.map.MapHeaderInfo
 import com.carlosjimz87.wandertrack.ui.composables.map.ProfileIconButton
 import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
@@ -51,6 +52,7 @@ fun MapScreen(
     MapScreenContent(
         uiState = uiState.toScreenUiState(),
         onProfileClick = onProfileClick,
+        onRetryLoad = viewModel::retryLoad,
         onMapClick = { viewModel.onMapClick(it) },
         onUserMove = viewModel::notifyUserMovedMap,
         isSameCountrySelected = viewModel::isSameCountrySelected,
@@ -65,6 +67,7 @@ fun MapScreen(
 internal fun MapScreenContent(
     uiState: MapScreenUiState,
     onProfileClick: () -> Unit,
+    onRetryLoad: () -> Unit,
     onMapClick: (LatLng) -> Unit,
     onUserMove: (CameraPosition) -> Unit,
     isSameCountrySelected: (LatLng) -> Boolean,
@@ -155,6 +158,14 @@ internal fun MapScreenContent(
                         .statusBarsPadding()
                         .padding(16.dp)
                 )
+
+                if (uiState.isLoading || uiState.loadErrorMessage != null) {
+                    MapDataStatus(
+                        isLoading = uiState.isLoading,
+                        onRetry = onRetryLoad,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
             }
         }
     }
