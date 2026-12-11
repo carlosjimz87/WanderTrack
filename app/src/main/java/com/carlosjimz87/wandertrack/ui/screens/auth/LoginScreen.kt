@@ -135,6 +135,7 @@ fun LoginScreen(
             resendVerificationEmail = {
                 authViewModel.resendVerificationEmail()
             },
+            onBack = onBack,
             showResendButton = uiState.showResendButton,
             isLoading = uiState.isLoading,
             modifier = Modifier.padding(innerPadding)

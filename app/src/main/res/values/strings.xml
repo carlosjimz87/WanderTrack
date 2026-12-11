@@ -4,6 +4,10 @@
     <string name="profile_avatar">Profile picture</string>
     <string name="app_name">WanderTrack</string>
     <string name="welcome_back">Welcome back</string>
+    <string name="login_subtitle">Your map is right where you left it.</string>
+    <string name="or_with_email">OR WITH EMAIL</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="sign_in_email_password">Sign in with email and password</string>
     <string name="your_trips">Your trips</string>
     <plurals name="countries_visited">
         <item quantity="one">%d country visited</item>
