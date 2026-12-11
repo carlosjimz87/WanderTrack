@@ -1,0 +1,25 @@
+appId: com.carlosjimz87.wandertrack
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "I already have an account"
+    timeout: 60000
+- tapOn: "I already have an account"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
+- tapOn:
+    point: "50%,40%"
+- inputText: ${LOGIN_EMAIL}
+- tapOn:
+    point: "50%,52%"
+- inputText: ${TEST_PASSWORD}
+- pressKey: ENTER
+- tapOn:
+    point: "50%,63%"
+- extendedWaitUntil:
+    visible: "Google Map"
+    timeout: 60000
+- assertVisible: "Profile"
