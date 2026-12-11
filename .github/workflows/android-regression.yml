@@ -157,7 +157,7 @@ jobs:
           heap-size: 1024M
           emulator-boot-timeout: 300
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -accel on
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -accel off
           script: bash .github/scripts/run-maestro-regression.sh
 
       - name: Collect diagnostic logs on failure
