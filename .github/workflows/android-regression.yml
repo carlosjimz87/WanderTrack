@@ -41,7 +41,9 @@ jobs:
       - name: Create synthetic CI-only Android configuration
         run: bash .github/scripts/create-ci-android-config.sh
 
-      - name: Run app unit tests
+      - name: Run app unit tests and assemble CI APK
+        env:
+          CI_MAVEN_MIRROR: 'true'
         run: ./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --build-cache --parallel
 
       - name: Publish unit test reports
