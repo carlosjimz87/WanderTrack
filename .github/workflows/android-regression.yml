@@ -42,7 +42,7 @@ jobs:
         run: bash .github/scripts/create-ci-android-config.sh
 
       - name: Run app unit tests
-        run: ./gradlew :app:testDevDebugUnitTest --no-daemon --build-cache --parallel
+        run: ./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --build-cache --parallel
 
       - name: Publish unit test reports
         if: always()
@@ -55,12 +55,20 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Publish CI debug APK for Maestro
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-debug-apk
+          path: app/build/outputs/apk/ci/debug/app-ci-debug.apk
+          retention-days: 1
+
       - name: Remove synthetic local configuration
         if: always()
         run: rm -f secrets.keystore ci-unused-release-key.jks app/google-services.json
 
   maestro-regression:
     name: Maestro E2E (Firebase Emulator, API 35)
+    needs: unit-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -78,14 +86,11 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-
-      - name: Install compile SDK
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-
-      - name: Set up Gradle with dependency/build caching
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Download CI debug APK
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: ci-debug-apk
+          path: app/build/outputs/apk/ci/debug
 
       - name: Cache Firebase Emulator and npm packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -123,10 +128,7 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
           "$HOME/.maestro/bin/maestro" --version
 
-      - name: Create synthetic CI-only Android configuration
-        run: bash .github/scripts/create-ci-android-config.sh
-
-      - name: Build, install, and run Maestro against Firebase Emulator
+      - name: Run Maestro against Firebase Emulator
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
@@ -154,7 +156,3 @@ jobs:
             ${{ runner.temp }}/android-logcat.txt
           if-no-files-found: ignore
           retention-days: 7
-
-      - name: Remove synthetic local configuration
-        if: always()
-        run: rm -f secrets.keystore ci-unused-release-key.jks app/google-services.json

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-./gradlew :app:assembleCiDebug --no-daemon --build-cache --parallel
+test -f app/build/outputs/apk/ci/debug/app-ci-debug.apk
 adb reverse tcp:9099 tcp:9099
 adb reverse tcp:8080 tcp:8080
 adb install -r app/build/outputs/apk/ci/debug/app-ci-debug.apk
