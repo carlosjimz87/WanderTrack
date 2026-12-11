@@ -79,6 +79,8 @@ WanderTrack is a modern Android app to visually track the countries and cities y
 
 Contributions are welcome! If you have suggestions for improving WanderTrack, please open an issue or submit a pull request.
 
+See [Android CI and regression testing](docs/ci-testing.md) for required checks, covered flows, and known test boundaries.
+
 Please ensure your contributions adhere to the following guidelines:
 
 -   **Code Style:** Follow the existing Kotlin coding conventions and project's code style.
