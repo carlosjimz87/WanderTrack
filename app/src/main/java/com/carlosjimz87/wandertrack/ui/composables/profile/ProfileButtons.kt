@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.ui.composables.auth.PrimaryButton
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
-import com.carlosjimz87.wandertrack.core.designsystem.theme.White
 
 @Composable
 fun ProfileButtons(
@@ -78,7 +77,7 @@ fun ProfileButtons(
 fun AuthButtonsPreview() {
     WanderTrackTheme {
         Box(
-            modifier = Modifier.fillMaxSize().background(White)
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
         ) {
             ProfileButtons(
                 onLogoutClick = {},

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF0B131F</color>
-    <color name="white">#FFFEFAF5</color>
-    <color name="surfaceVariant">#FFFBF7F1</color> <!-- matches TertiaryNeutral -->
-    <color name="primary">#FFF8B9BC</color> <!-- matches AccentPink -->
-    <color name="primaryDark">#FFEE5662</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="surfaceVariant">#FFF5F2EC</color>
+    <color name="primary">#FFF5F2EC</color>
+    <color name="primaryDark">#FF161B2B</color>
 </resources>

@@ -23,7 +23,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
-import com.carlosjimz87.wandertrack.core.designsystem.theme.White
 
 @Composable
 fun BoxScope.AuthButtons(
@@ -47,7 +46,7 @@ fun BoxScope.AuthButtons(
         OutlinedButton(
             onClick = onSignInClick,
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                contentColor = MaterialTheme.colorScheme.onSurface
             ),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(16.dp),
@@ -65,7 +64,7 @@ fun BoxScope.AuthButtons(
 fun AuthButtonsPreview() {
     WanderTrackTheme {
         Box(
-            modifier = Modifier.fillMaxSize().background(White)
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
         ) {
             AuthButtons(
                 onGetStartedClick = {},
