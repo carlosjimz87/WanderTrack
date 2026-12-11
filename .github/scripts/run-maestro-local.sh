@@ -77,9 +77,10 @@ temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/wandertrack-maestro.XXXXXX")"
 gha_runner_temp="${RUNNER_TEMP:-}"
 cleanup() {
     local result=$?
-    if [[ $result -ne 0 && -n "$gha_runner_temp" ]]; then
+    if [[ -n "$gha_runner_temp" ]]; then
+        python3 .github/scripts/capture-android-diagnostics.py "$temp_dir" || true
         mkdir -p "$gha_runner_temp/maestro-local-diagnostics"
-        cp -R "$temp_dir/." "$gha_runner_temp/maestro-local-diagnostics/"
+        cp -R "$temp_dir/." "$gha_runner_temp/maestro-local-diagnostics/" || true
     fi
     rm -f secrets.keystore ci-unused-release-key.jks app/google-services.json
     if [[ -n "$emulator_pid" ]] && kill -0 "$emulator_pid" 2>/dev/null; then
@@ -121,7 +122,7 @@ fi
 echo "Using Android device: ${device:-$(adb devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')}"
 bash .github/scripts/create-ci-android-config.sh
 if [[ "$skip_build" != true ]]; then
-    ./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --build-cache --parallel
+    ./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --rerun-tasks --parallel
 fi
 
 [[ -f "$apk_path" ]] || { echo "CI APK not found: $apk_path" >&2; exit 1; }
