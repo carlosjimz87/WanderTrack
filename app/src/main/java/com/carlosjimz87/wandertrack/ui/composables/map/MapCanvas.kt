@@ -15,9 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.common.Constants.MAX_ZOOM_LEVEL
 import com.carlosjimz87.wandertrack.common.Constants.MIN_ZOOM_LEVEL
-import com.carlosjimz87.wandertrack.domain.models.map.Country
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
 import com.carlosjimz87.wandertrack.domain.models.map.PolygonData
 import com.carlosjimz87.wandertrack.managers.StylesManager
@@ -32,15 +33,15 @@ import org.koin.compose.getKoin
 
 @Composable
 fun MapCanvas(
-    countries: List<Country>,
     visitedCountryCodes: Set<String>,
     countryBorders: Map<String, CountryGeometry>,
     cameraPositionState: CameraPositionState,
     onMapClick: (LatLng) -> Unit,
     onUserMove: () -> Unit,
     isSameCountrySelected: (LatLng) -> Boolean,
-    selectedCountry: Country? = null,
+    selectedCountryCode: String? = null,
 ) {
+    val atlasColors = LocalAtlasColors.current
     // DI
     val stylesManager: StylesManager = getKoin().get()
     val isDarkTheme = isSystemInDarkTheme()
@@ -72,11 +73,9 @@ fun MapCanvas(
     }
 
     // Polígonos del país seleccionado (memoizados)
-    val selectedPolygons by remember(selectedCountry, countryBorders) {
+    val selectedPolygons by remember(selectedCountryCode, countryBorders) {
         derivedStateOf {
-            selectedCountry?.let { country ->
-                countryBorders[country.code]?.polygons.orEmpty()
-            }.orEmpty()
+            selectedCountryCode?.let { code -> countryBorders[code]?.polygons.orEmpty() }.orEmpty()
         }
     }
 
@@ -115,8 +114,8 @@ fun MapCanvas(
         visitedPolygons.forEach { polygon ->
             Polygon(
                 points = polygon,
-                fillColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                strokeColor = MaterialTheme.colorScheme.primary,
+                fillColor = atlasColors.mapVisited.copy(alpha = 0.5f),
+                strokeColor = atlasColors.mapVisited,
                 strokeWidth = 4f
             )
         }
@@ -125,8 +124,8 @@ fun MapCanvas(
         selectedPolygons.forEach { polygon ->
             Polygon(
                 points = polygon,
-                fillColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f),
-                strokeColor = MaterialTheme.colorScheme.secondary,
+                fillColor = Color.Transparent,
+                strokeColor = atlasColors.focusRing,
                 strokeWidth = 4f,
                 zIndex = 2f
             )

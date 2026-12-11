@@ -12,12 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
-import com.carlosjimz87.wandertrack.domain.models.map.Country
 
 
 @Composable
 fun MapHeaderInfo(
-    selectedCountry: Country?,
+    selectedCountryName: String?,
     visitedCountriesCount: Int,
     visitedCitiesCount: Int,
     modifier: Modifier = Modifier
@@ -29,9 +28,9 @@ fun MapHeaderInfo(
             .padding(top = 16.dp, start = 16.dp)
             .wrapContentHeight()
     ) {
-        if (selectedCountry != null) {
+        if (selectedCountryName != null) {
             Text(
-                text = selectedCountry.name,
+                text = selectedCountryName,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
