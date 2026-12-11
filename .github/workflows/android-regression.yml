@@ -72,27 +72,51 @@ jobs:
         run: rm -f secrets.keystore ci-unused-release-key.jks app/google-services.json
 
   maestro-regression:
-    name: Maestro E2E (Firebase Emulator, API 35)
+    name: Maestro E2E (Firebase Emulator, Android Studio AVD)
     needs: unit-tests
-    runs-on: ubuntu-24.04
+    # This public repository's Mac runner is restricted to same-repository PRs.
+    # Fork PR code must never execute on the self-hosted machine.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS, ARM64, wandertrack-android]
     timeout-minutes: 35
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up JDK 25 for Firebase Emulator Suite
+      - name: Set up JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '21'
 
-      - name: Set up Node.js for Firebase Emulator Suite
+      - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Select Android Studio SDK and install the matching API 37 image
+        run: |
+          sdk_root="$HOME/Library/Android/sdk"
+          export PATH="$sdk_root/platform-tools:$sdk_root/emulator:$sdk_root/cmdline-tools/latest/bin:$PATH"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          echo "$sdk_root/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk_root/emulator" >> "$GITHUB_PATH"
+          echo "$sdk_root/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          sdkmanager --install \
+            'platform-tools' \
+            'emulator' \
+            'system-images;android-37.0;google_apis_playstore;arm64-v8a'
+          if ! emulator -list-avds | grep -Fxq 'Medium_Phone_API_37.0'; then
+            echo no | avdmanager create avd --force \
+              --name Medium_Phone_API_37.0 \
+              --package 'system-images;android-37.0;google_apis_playstore;arm64-v8a' \
+              --device medium_phone
+          fi
+          emulator -accel-check
 
       - name: Download CI debug APK
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
@@ -100,31 +124,8 @@ jobs:
           name: ci-debug-apk
           path: app/build/outputs/apk/ci/debug
 
-      - name: Cache Firebase Emulator and npm packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.npm
-            ~/.cache/firebase/emulators
-          key: firebase-emulators-${{ runner.os }}-tools-15.39.0
-
       - name: Install pinned Firebase Emulator tools
         run: npm install --global firebase-tools@15.39.0 firebase-admin@13.6.0
-
-      - name: Verify Firebase CLI version
-        run: firebase --version
-
-      - name: Cache Maestro CLI
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.maestro
-          key: maestro-${{ runner.os }}-2.13.0
-
-      - name: Cache Android API 35 Google APIs image
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.android/sdk/system-images/android-35/google_atd/x86_64
-          key: android-image-${{ runner.os }}-api35-google-atd-x86_64
 
       - name: Install pinned Maestro CLI and verify checksum
         run: |
@@ -143,28 +144,22 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
           "$HOME/.maestro/bin/maestro" --version
 
-      - name: Run Maestro against Firebase Emulator
-        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+      - name: Verify emulator and E2E toolchain
+        run: |
+          java -version
+          node --version
+          firebase --version
+          maestro --version
+          adb devices -l
+
+      - name: Run the same Android Studio AVD regression as local
         env:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: '60000'
-          ANDROID_I_WANT_MY_TCG: 'yes'
-        with:
-          api-level: 35
-          target: google_atd
-          arch: x86_64
-          profile: pixel_2
-          cores: 4
-          ram-size: 4096M
-          heap-size: 1024M
-          emulator-boot-timeout: 300
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -accel off
-          script: bash .github/scripts/run-maestro-regression.sh
-
-      - name: Collect diagnostic logs on failure
-        if: failure()
-        run: |
-          python3 .github/scripts/capture-android-diagnostics.py "$RUNNER_TEMP"
+        run: >-
+          bash .github/scripts/run-maestro-local.sh
+          --avd Medium_Phone_API_37.0
+          --skip-build
+          --apk app/build/outputs/apk/ci/debug/app-ci-debug.apk
 
       - name: Publish Maestro/Android diagnostics on failure
         if: failure()
@@ -173,7 +168,6 @@ jobs:
           name: maestro-failure-diagnostics
           path: |
             ~/.maestro/tests
-            ${{ runner.temp }}/android-logcat.txt
-            ${{ runner.temp }}/package-service.txt
+            ${{ runner.temp }}/maestro-local-diagnostics
           if-no-files-found: ignore
           retention-days: 7

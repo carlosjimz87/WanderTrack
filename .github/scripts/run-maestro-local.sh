@@ -3,22 +3,35 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Run the same unit/build and Maestro/Firebase Emulator regression locally.
+Run the unit/build and Maestro/Firebase Emulator regression locally.
 
-Usage: bash .github/scripts/run-maestro-local.sh [--avd AVD_NAME]
+Usage: bash .github/scripts/run-maestro-local.sh [--avd AVD_NAME] [--skip-build] [--apk PATH]
 
 An already running Android Studio emulator/device is reused. If none is connected,
 the script starts the named AVD, or the first installed AVD when --avd is omitted.
+With --skip-build, run Maestro using an existing CI APK (default path can be overridden
+with --apk); this is how GitHub Actions reuses the artifact from the unit-test job.
 Override SDK/tool paths with ANDROID_SDK_ROOT, MAESTRO_BIN and FIREBASE_BIN.
 EOF
 }
 
 avd_name=""
+skip_build=false
+apk_path="app/build/outputs/apk/ci/debug/app-ci-debug.apk"
 while (($#)); do
     case "$1" in
         --avd)
             [[ $# -ge 2 ]] || { usage >&2; exit 2; }
             avd_name="$2"
+            shift 2
+            ;;
+        --skip-build)
+            skip_build=true
+            shift
+            ;;
+        --apk)
+            [[ $# -ge 2 ]] || { usage >&2; exit 2; }
+            apk_path="$2"
             shift 2
             ;;
         -h|--help)
@@ -61,8 +74,13 @@ fi
 
 emulator_pid=""
 temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/wandertrack-maestro.XXXXXX")"
+gha_runner_temp="${RUNNER_TEMP:-}"
 cleanup() {
     local result=$?
+    if [[ $result -ne 0 && -n "$gha_runner_temp" ]]; then
+        mkdir -p "$gha_runner_temp/maestro-local-diagnostics"
+        cp -R "$temp_dir/." "$gha_runner_temp/maestro-local-diagnostics/"
+    fi
     rm -f secrets.keystore ci-unused-release-key.jks app/google-services.json
     if [[ -n "$emulator_pid" ]] && kill -0 "$emulator_pid" 2>/dev/null; then
         kill "$emulator_pid" 2>/dev/null || true
@@ -102,7 +120,15 @@ fi
 
 echo "Using Android device: ${device:-$(adb devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')}"
 bash .github/scripts/create-ci-android-config.sh
-./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --build-cache --parallel
+if [[ "$skip_build" != true ]]; then
+    ./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --build-cache --parallel
+fi
+
+[[ -f "$apk_path" ]] || { echo "CI APK not found: $apk_path" >&2; exit 1; }
+if [[ "$apk_path" != "app/build/outputs/apk/ci/debug/app-ci-debug.apk" ]]; then
+    mkdir -p app/build/outputs/apk/ci/debug
+    cp "$apk_path" app/build/outputs/apk/ci/debug/app-ci-debug.apk
+fi
 
 export MAESTRO_BIN="$maestro_bin"
 export RUNNER_TEMP="$temp_dir"
