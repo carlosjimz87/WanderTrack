@@ -22,7 +22,7 @@ fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    contentColor: Color = MaterialTheme.colorScheme.surface,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     shape: RoundedCornerShape = RoundedCornerShape(16.dp),
     height: Int = 56,
     enabled: Boolean = true

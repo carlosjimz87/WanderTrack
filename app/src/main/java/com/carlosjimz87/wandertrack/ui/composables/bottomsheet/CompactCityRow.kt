@@ -12,12 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.carlosjimz87.wandertrack.domain.models.map.City
+import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
+import com.carlosjimz87.wandertrack.ui.screens.map.model.CityRowUiModel
 
 @Composable
-fun CompactCityRow(previewCities: List<City>) {
+fun CompactCityRow(previewCities: List<CityRowUiModel>) {
+    val visitedColor = LocalAtlasColors.current.mapVisited
     Box(modifier = Modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -32,7 +33,7 @@ fun CompactCityRow(previewCities: List<City>) {
                     Box(
                         modifier = Modifier
                             .size(8.dp)
-                            .background(Color.Red, shape = CircleShape)
+                            .background(visitedColor, shape = CircleShape)
                     )
                     Text(
                         text = city.name,

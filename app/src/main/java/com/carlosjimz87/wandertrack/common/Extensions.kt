@@ -3,11 +3,13 @@ package com.carlosjimz87.wandertrack.common
 import android.app.Activity
 import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
@@ -18,7 +20,6 @@ import com.carlosjimz87.wandertrack.domain.models.map.City
 import com.carlosjimz87.wandertrack.domain.models.map.Country
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
 import com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModel
-import com.carlosjimz87.wandertrack.core.designsystem.theme.White
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
@@ -160,11 +161,14 @@ suspend fun animateFocusOnSelectedCountry(
 }
 
 @Composable
-fun Context.SetBottomBarColor(color: Color = White){
+fun Context.SetBottomBarColor(color: Color? = null) {
     val window = (this as Activity).window
+    val navigationBarColor = color ?: MaterialTheme.colorScheme.background
     WindowCompat.setDecorFitsSystemWindows(window, false)
     SideEffect {
-        window.navigationBarColor = color.toArgb() // Your red splash color
+        window.navigationBarColor = navigationBarColor.toArgb()
+        WindowCompat.getInsetsController(window, window.decorView)
+            .isAppearanceLightNavigationBars = navigationBarColor.luminance() > 0.5f
     }
 }
 const val MAX_USERNAME_LENGTH = 12

@@ -84,6 +84,7 @@ fun SignUpScreen(
             }
         },
         onSignInClick = onNavigateToLogin,
+        onBack = onBack,
         snackbarHostState = snackbarHostState
     )
 }

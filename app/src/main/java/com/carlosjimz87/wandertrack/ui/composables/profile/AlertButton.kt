@@ -9,11 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlosjimz87.wandertrack.R
-import com.carlosjimz87.wandertrack.core.designsystem.theme.AccentPink
-import com.carlosjimz87.wandertrack.core.designsystem.theme.AccentPinkDark
-import com.carlosjimz87.wandertrack.core.designsystem.theme.Black
+import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
-import com.carlosjimz87.wandertrack.core.designsystem.theme.White
 
 @Composable
 fun AlertButton(
@@ -21,17 +18,18 @@ fun AlertButton(
     onClick: () -> Unit,
     destructive: Boolean = false
 ) {
+    val atlasColors = LocalAtlasColors.current
     FilledTonalButton(
         onClick = onClick,
         colors = if (destructive) {
             ButtonDefaults.filledTonalButtonColors(
-                containerColor = AccentPinkDark,
-                contentColor   = White
+                containerColor = atlasColors.statusError,
+                contentColor = atlasColors.onStatusError,
             )
         } else {
             ButtonDefaults.filledTonalButtonColors(
-                containerColor = AccentPink,
-                contentColor   = Black
+                containerColor = atlasColors.surfaceSunken,
+                contentColor = atlasColors.textPrimary,
             )
         }
     ) {

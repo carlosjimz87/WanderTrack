@@ -45,11 +45,13 @@ class MapViewModel(
         observeVisitedUnion()
     }
 
+    fun retryLoad() = loadData()
+
     private fun loadData() {
         if (userId.isBlank()) return
 
         viewModelScope.launch(Dispatchers.IO) {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, loadErrorMessage = null) }
             try {
                 val allCountries = getCountriesUseCase.execute(userId)
                 val visitedCountryCodes = allCountries
@@ -72,7 +74,7 @@ class MapViewModel(
                     )
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
+                _uiState.update { it.copy(isLoading = false, loadErrorMessage = e.message) }
             }
         }
     }

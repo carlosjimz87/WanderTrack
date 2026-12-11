@@ -1,9 +1,9 @@
 package com.carlosjimz87.wandertrack.ui.composables.auth
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +24,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
-import com.carlosjimz87.wandertrack.core.designsystem.theme.Black
+import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @Composable
 fun GoogleButton(
@@ -33,42 +34,46 @@ fun GoogleButton(
     enabled: Boolean = true
 ) {
     val context = LocalContext.current
+    val atlasColors = LocalAtlasColors.current
 
     OutlinedButton(
         onClick = onGoogleSignInClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(52.dp),
         enabled = enabled,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.tertiary,
-            contentColor = Black,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = atlasColors.surfaceRaised,
+            contentColor = atlasColors.textPrimary,
+            disabledContainerColor = atlasColors.surfaceSunken,
+            disabledContentColor = atlasColors.textTertiary
         ),
-        shape = RoundedCornerShape(8.dp)
+        border = BorderStroke(1.dp, atlasColors.textTertiary.copy(alpha = 0.45f)),
+        shape = RoundedCornerShape(16.dp)
     ) {
         Icon(
             painter = painterResource(id = R.drawable.google),
             contentDescription = context.getString(R.string.google_logo),
-            modifier = Modifier.size(32.dp),
-            tint = Color.Unspecified // Keeps original icon color
+            modifier = Modifier.size(24.dp),
+            tint = Color.Unspecified
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(10.dp))
         Text(
             buildAnnotatedString {
-                withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                withStyle(style = SpanStyle(fontWeight = FontWeight.SemiBold)) {
                     append(context.getString(R.string.continueText))
                 }
                 append(context.getString(R.string.withGoogle))
             },
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyLarge
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Atlas Google button")
 @Composable
-fun GoogleButtonPreview() {
-    GoogleButton(onGoogleSignInClick = {})
+private fun GoogleButtonPreview() {
+    WanderTrackTheme {
+        GoogleButton(onGoogleSignInClick = {})
+    }
 }

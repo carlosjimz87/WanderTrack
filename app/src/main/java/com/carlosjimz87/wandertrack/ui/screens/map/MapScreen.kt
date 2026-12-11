@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.ui.composables.bottomsheet.CountryBottomSheetContent
 import com.carlosjimz87.wandertrack.ui.composables.map.MapCanvas
+import com.carlosjimz87.wandertrack.ui.composables.map.MapDataStatus
 import com.carlosjimz87.wandertrack.ui.composables.map.MapHeaderInfo
 import com.carlosjimz87.wandertrack.ui.composables.map.ProfileIconButton
+import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
+import com.carlosjimz87.wandertrack.ui.screens.map.state.toScreenUiState
 import com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModel
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
@@ -44,6 +48,32 @@ fun MapScreen(
 ) {
     val viewModel: MapViewModel = koinViewModel { parametersOf(userId) }
     val uiState by viewModel.uiState.collectAsState()
+
+    MapScreenContent(
+        uiState = uiState.toScreenUiState(),
+        onProfileClick = onProfileClick,
+        onRetryLoad = viewModel::retryLoad,
+        onMapClick = { viewModel.onMapClick(it) },
+        onUserMove = viewModel::notifyUserMovedMap,
+        isSameCountrySelected = viewModel::isSameCountrySelected,
+        onToggleCityVisited = viewModel::toggleCityVisited,
+        onToggleCountryVisited = viewModel::toggleCountryVisited,
+    )
+}
+
+/** Compose screen layer: owns presentation state and forwards business actions through callbacks. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun MapScreenContent(
+    uiState: MapScreenUiState,
+    onProfileClick: () -> Unit,
+    onRetryLoad: () -> Unit,
+    onMapClick: (LatLng) -> Unit,
+    onUserMove: (CameraPosition) -> Unit,
+    isSameCountrySelected: (LatLng) -> Boolean,
+    onToggleCityVisited: (countryCode: String, cityName: String) -> Unit,
+    onToggleCountryVisited: (countryCode: String) -> Unit,
+) {
 
     val scaffoldState = rememberBottomSheetScaffoldState()
 
@@ -84,20 +114,14 @@ fun MapScreen(
         BottomSheetScaffold(
             scaffoldState = scaffoldState,
             sheetPeekHeight = peekHeight,
+            sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             sheetContent = {
                 val country = uiState.selectedCountry
                 if (country != null) {
                     CountryBottomSheetContent(
-                        countryName = country.name,
-                        countryCode = country.code,
-                        countryVisited = country.visited,
-                        countryCities = country.cities,
-                        onToggleCityVisited = { cityName ->
-                            viewModel.toggleCityVisited(country.code, cityName)
-                        },
-                        onToggleVisited = { code ->
-                            viewModel.toggleCountryVisited(code)
-                        }
+                        country = country,
+                        onToggleCityVisited = { cityName -> onToggleCityVisited(country.code, cityName) },
+                        onToggleVisited = onToggleCountryVisited,
                     )
                 }
             },
@@ -108,22 +132,22 @@ fun MapScreen(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 MapCanvas(
-                    countries = uiState.countries,
                     visitedCountryCodes = uiState.visitedCountryCodes,
                     countryBorders = uiState.countryBorders,
                     cameraPositionState = cameraPositionState,
-                    onMapClick = { latLng -> viewModel.onMapClick(latLng) },
-                    onUserMove = { viewModel.notifyUserMovedMap(cameraPositionState.position) },
-                    isSameCountrySelected = { latLng -> viewModel.isSameCountrySelected(latLng) },
-                    selectedCountry = uiState.selectedCountry
+                    onMapClick = onMapClick,
+                    onUserMove = { onUserMove(cameraPositionState.position) },
+                    isSameCountrySelected = isSameCountrySelected,
+                    selectedCountryCode = uiState.selectedCountry?.code
                 )
 
                 MapHeaderInfo(
-                    selectedCountry = uiState.selectedCountry,
+                    selectedCountryName = uiState.selectedCountry?.name,
                     visitedCountriesCount = uiState.visitedCountryCodes.size,
-                    visitedCitiesCount = uiState.selectedCountry?.cities?.count { it.visited } ?: 0,
+                    visitedCitiesCount = uiState.visitedCitiesCount,
                     modifier = Modifier
                         .align(Alignment.TopStart)
+                        .statusBarsPadding()
                         .padding(16.dp)
                 )
 
@@ -134,6 +158,14 @@ fun MapScreen(
                         .statusBarsPadding()
                         .padding(16.dp)
                 )
+
+                if (uiState.isLoading || uiState.loadErrorMessage != null) {
+                    MapDataStatus(
+                        isLoading = uiState.isLoading,
+                        onRetry = onRetryLoad,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
             }
         }
     }
