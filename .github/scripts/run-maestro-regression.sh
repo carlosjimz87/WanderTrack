@@ -28,6 +28,12 @@ if [[ "$package_manager_ready" != true ]]; then
     exit 1
 fi
 
+# Reused AVDs can retain an app signed with Android Studio's local key, while
+# the CI APK uses the synthetic CI signing config. Remove it first so package
+# signature mismatch does not make `adb install -r` fail. E2E starts from a
+# clean app install and stores its backend state in Firebase Emulator.
+adb uninstall com.carlosjimz87.wandertrack >/dev/null 2>&1 || true
+
 if ! adb install -r "$apk"; then
     echo "Initial APK installation failed; retrying once after Package Manager readiness check."
     sleep 10
