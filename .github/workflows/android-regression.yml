@@ -140,7 +140,7 @@ jobs:
       - name: Collect diagnostic logs on failure
         if: failure()
         run: |
-          adb logcat -d > "$RUNNER_TEMP/android-logcat.txt" || true
+          timeout 30s adb logcat -d > "$RUNNER_TEMP/android-logcat.txt" || true
 
       - name: Publish Maestro/Android diagnostics on failure
         if: failure()
