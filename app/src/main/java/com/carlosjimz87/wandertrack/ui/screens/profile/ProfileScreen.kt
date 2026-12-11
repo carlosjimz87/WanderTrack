@@ -16,6 +16,7 @@ import com.carlosjimz87.wandertrack.ui.composables.profile.DestructiveActionDial
 import com.carlosjimz87.wandertrack.ui.composables.profile.ProfileScreenContent
 import com.carlosjimz87.wandertrack.ui.screens.auth.viewmodel.AuthViewModel
 import com.carlosjimz87.wandertrack.ui.screens.profile.viewmodel.ProfileViewModel
+import com.carlosjimz87.wandertrack.ui.screens.profile.state.toScreenUiState
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -28,12 +29,17 @@ fun ProfileScreen(
     val context = LocalContext.current
     val user by authViewModel.authState.collectAsState()
     val uiState by authViewModel.authUiState.collectAsState()
-    val profile = profileViewModel.profileState
-    profileViewModel.loadProfile()
+    val profile = profileViewModel.profileState.toScreenUiState()
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     context.SetBottomBarColor()
     BackHandler(onBack = onBack)
+
+    LaunchedEffect(user?.uid) {
+        if (user != null) {
+            profileViewModel.loadProfile()
+        }
+    }
 
     LaunchedEffect(user) {
         if (user == null) {
@@ -66,7 +72,6 @@ fun ProfileScreen(
             authViewModel.logout()
             authViewModel.clearUiState()
         },
-        avatarUrl = profile.avatarUrl,
         onDeleteAccountClick = { showDeleteDialog = true }
     )
 
