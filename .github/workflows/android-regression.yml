@@ -146,7 +146,7 @@ jobs:
       - name: Collect diagnostic logs on failure
         if: failure()
         run: |
-          timeout 30s adb logcat -d > "$RUNNER_TEMP/android-logcat.txt" || true
+          timeout 30s adb logcat -d >> "$RUNNER_TEMP/android-logcat.txt" 2>&1 || true
 
       - name: Publish Maestro/Android diagnostics on failure
         if: failure()
@@ -156,5 +156,6 @@ jobs:
           path: |
             ~/.maestro/tests
             ${{ runner.temp }}/android-logcat.txt
+            ${{ runner.temp }}/package-service.txt
           if-no-files-found: ignore
           retention-days: 7
