@@ -128,6 +128,8 @@ jobs:
 
       - name: Build, install, and run Maestro against Firebase Emulator
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           target: google_apis
@@ -135,7 +137,6 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          env: ANDROID_I_WANT_MY_TCG=yes
           script: bash .github/scripts/run-maestro-regression.sh
 
       - name: Collect diagnostic logs on failure
