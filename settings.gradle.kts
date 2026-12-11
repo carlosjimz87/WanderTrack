@@ -1,6 +1,7 @@
 pluginManagement {
     repositories {
         if (System.getenv("CI_MAVEN_MIRROR") == "true") {
+            maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
             maven { url = uri("https://repo1.maven.org/maven2") }
         }
         google {
@@ -18,6 +19,7 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         if (System.getenv("CI_MAVEN_MIRROR") == "true") {
+            maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
             maven { url = uri("https://repo1.maven.org/maven2") }
         }
         google()
