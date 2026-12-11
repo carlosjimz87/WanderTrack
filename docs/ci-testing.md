@@ -29,7 +29,7 @@ Then install/run the UI suite using the Firebase Emulator Suite and Maestro CLI 
 bash .github/scripts/run-maestro-regression.sh
 ```
 
-The Maestro job uses a standard macOS Intel hosted runner with hardware-accelerated API 35 emulation and the smaller Google APIs ATD image; the system image is cached between runs. The full Google APIs image failed to boot before Android became available within the runner limit. Do not lower API level, remove a theme/flow, or treat a timeout as a passing test to work around runner slowness.
+The Maestro job uses a standard macOS Apple Silicon hosted runner with native ARM64 API 35 emulation and the smaller Google APIs ATD image; the system image is cached between runs. Linux TCG and macOS Intel emulation did not boot Android within the runner limit. Do not lower API level, remove a theme/flow, or treat a timeout as a passing test to work around runner slowness.
 
 ## Not covered by these checks
 
