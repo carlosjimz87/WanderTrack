@@ -2,6 +2,7 @@
 
 package com.carlosjimz87.wandertrack.ui.screens.map.viewmodel
 
+import androidx.lifecycle.ViewModelStore
 import com.carlosjimz87.wandertrack.domain.models.map.City
 import com.carlosjimz87.wandertrack.domain.models.map.Country
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
@@ -39,6 +40,7 @@ class MapViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val viewModelStore = ViewModelStore()
     private lateinit var viewModel: MapViewModel
     private lateinit var getCountriesUseCase: GetCountriesUseCase
     private lateinit var getCountryGeometriesUseCase: GetCountryGeometriesUseCase
@@ -97,12 +99,15 @@ class MapViewModelTest {
             getCountryGeometriesUseCase = getCountryGeometriesUseCase,
             updateCountryVisitedUseCase = updateCountryVisitedUseCase,
             updateCityVisitedUseCase = updateCityVisitedUseCase,
-            mapRepo = mapRepository
+            mapRepo = mapRepository,
+            ioDispatcher = mainDispatcherRule.testDispatcher,
+            computationDispatcher = mainDispatcherRule.testDispatcher,
         )
+        viewModelStore.put("map", viewModel)
     }
 
     @After
-    fun drain() = runTest(mainDispatcherRule.testDispatcher) { advanceUntilIdle() }
+    fun clearViewModels() = viewModelStore.clear()
 
     @Test
     fun `loadData sets countries and visited states correctly`() = runTest {
@@ -132,7 +137,10 @@ class MapViewModelTest {
             updateCountryVisitedUseCase = updateCountryVisitedUseCase,
             updateCityVisitedUseCase = updateCityVisitedUseCase,
             mapRepo = mapRepository,
+            ioDispatcher = mainDispatcherRule.testDispatcher,
+            computationDispatcher = mainDispatcherRule.testDispatcher,
         )
+        viewModelStore.put("retry", retryViewModel)
 
         val failed = retryViewModel.uiState.first { !it.isLoading && it.loadErrorMessage == "offline" }
         assertEquals("offline", failed.loadErrorMessage)

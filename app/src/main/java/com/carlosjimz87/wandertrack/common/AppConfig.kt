@@ -10,7 +10,7 @@ object AppConfig {
     val isProd = BuildConfig.FIREBASE_ENV == "prod"
     val useEmulator = BuildConfig.USE_FIRESTORE_EMULATOR
 
-    val emulatorHost ="10.0.2.2"
+    val emulatorHost = BuildConfig.FIREBASE_EMULATOR_HOST
     val authEmulatorPort = 9099
     val firestoreEmulatorPort = 8080
 

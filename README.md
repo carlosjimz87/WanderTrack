@@ -79,6 +79,18 @@ WanderTrack is a modern Android app to visually track the countries and cities y
 
 Contributions are welcome! If you have suggestions for improving WanderTrack, please open an issue or submit a pull request.
 
+See [Android CI and regression testing](docs/ci-testing.md) for required checks, covered flows, and known test boundaries.
+
+Run the complete local regression with an Android Studio AVD (same unit tests and four Maestro flows as CI):
+
+```bash
+bash .github/scripts/run-maestro-local.sh --avd Medium_Phone_API_37.0
+```
+
+Every PR to `main` runs Unit/Build and Maestro E2E in GitHub Actions on GitHub-hosted Ubuntu x86_64. CI enables and verifies KVM, uses a cached API 35 emulator snapshot, and invokes the same local Maestro script/flows. A missing KVM device fails the check; CI does not fall back to software emulation. No self-hosted runner or paid device service is used.
+
+CI's corresponding commands are `./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --rerun-tasks --parallel`, then (inside the API 35 emulator step) `bash .github/scripts/run-maestro-local.sh --avd wandertrack-api-35 --skip-build --apk app/build/outputs/apk/ci/debug/app-ci-debug.apk`. Gradle dependency/download caches remain enabled; `--rerun-tasks` ensures the unit tests and APK build are executed for each workflow run instead of reporting only cached task results.
+
 Please ensure your contributions adhere to the following guidelines:
 
 -   **Code Style:** Follow the existing Kotlin coding conventions and project's code style.
