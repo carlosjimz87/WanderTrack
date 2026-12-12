@@ -28,7 +28,7 @@ lottieCompose = "6.0.0"
 mockk = "1.13.8"
 navigationCompose = "2.8.9"
 junitJupiter = "5.8.1"
-playServicesTasks = "18.3.0"
+playServicesTasks = "18.4.1"
 uiTextGoogleFonts = "1.8.3"
 navigation3 = "1.0.0-alpha05"
 
