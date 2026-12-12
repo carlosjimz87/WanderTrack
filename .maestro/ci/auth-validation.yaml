@@ -1,0 +1,18 @@
+appId: com.carlosjimz87.wandertrack
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "I already have an account"
+    timeout: 60000
+- assertVisible: "Get Started"
+- tapOn: "I already have an account"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
+- assertVisible: "Forgot password?"
+- tapOn: "Email"
+- inputText: "not-an-email"
+- hideKeyboard
+- assertVisible: "Invalid email"

@@ -14,6 +14,7 @@ import com.carlosjimz87.wandertrack.utils.getCountryByCode
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,6 +36,8 @@ class MapViewModel(
     private val updateCountryVisitedUseCase: UpdateCountryVisitedUseCase,
     private val updateCityVisitedUseCase: UpdateCityVisitedUseCase,
     private val mapRepo: MapRepository,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
@@ -50,7 +53,7 @@ class MapViewModel(
     private fun loadData() {
         if (userId.isBlank()) return
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             _uiState.update { it.copy(isLoading = true, loadErrorMessage = null) }
             try {
                 val allCountries = getCountriesUseCase.execute(userId)
@@ -84,7 +87,7 @@ class MapViewModel(
             .map { it.visitedCountryCodes to it.countryBorders }
             .distinctUntilChanged()
             .mapLatest { (codes, borders) ->
-                withContext(Dispatchers.Default) {
+                withContext(computationDispatcher) {
                     if (codes.isEmpty()) return@withContext null
                     val allPoints = codes.flatMap { borders[it]?.polygons?.flatten().orEmpty() }
                     if (allPoints.isEmpty()) return@withContext null
@@ -130,7 +133,7 @@ class MapViewModel(
         }
 
         // Persist
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             try {
                 updateCountryVisitedUseCase.execute(userId, code, nowVisited)
             } catch (e: Exception) {
@@ -183,7 +186,7 @@ class MapViewModel(
         }
 
         // Persist
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             try {
                 updateCityVisitedUseCase.execute(userId, countryCode, cityName, nowVisited)
                 // If you want strict server-sync for country toggle, call updateCountryVisitedUseCase accordingly.
@@ -198,7 +201,7 @@ class MapViewModel(
     }
 
     suspend fun resolveCountryFromLatLng(latLng: LatLng): LatLngBounds? {
-        return withContext(Dispatchers.IO) {
+        return withContext(ioDispatcher) {
             val code = mapRepo.getCountryCodeFromLatLng(latLng)
 
             if (code == null) {
@@ -222,7 +225,7 @@ class MapViewModel(
         return uiState.value.selectedCountry?.code?.equals(code, ignoreCase = true) == true
     }
 
-    suspend fun getVisitedCountriesCenterAndBounds(): Pair<LatLng, LatLngBounds>? = withContext(Dispatchers.IO) {
+    suspend fun getVisitedCountriesCenterAndBounds(): Pair<LatLng, LatLngBounds>? = withContext(ioDispatcher) {
         val codes = _uiState.value.visitedCountryCodes
         if (codes.isEmpty()) return@withContext null
 
@@ -242,7 +245,7 @@ class MapViewModel(
         center to bounds
     }
 
-    fun onMapClick(latLng: LatLng) = viewModelScope.launch(Dispatchers.Default) {
+    fun onMapClick(latLng: LatLng) = viewModelScope.launch(computationDispatcher) {
         _uiState.update { it.copy(isResolvingTap = true, errorMessage = null) }
         try {
             val code = mapRepo.getCountryCodeFromLatLng(latLng)

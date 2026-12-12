@@ -56,15 +56,23 @@ android {
         create("dev") {
             dimension = "env"
             buildConfigField("String", "FIREBASE_ENV", "\"dev\"")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
             buildConfigField(
                 "Boolean",
                 "USE_FIRESTORE_EMULATOR",
                 "false"
             ) // Change this to false to disable
         }
+        create("ci") {
+            dimension = "env"
+            buildConfigField("String", "FIREBASE_ENV", "\"dev\"")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"127.0.0.1\"")
+            buildConfigField("Boolean", "USE_FIRESTORE_EMULATOR", "true")
+        }
         create("prod") {
             dimension = "env"
             buildConfigField("String", "FIREBASE_ENV", "\"prod\"")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
             buildConfigField("Boolean", "USE_FIRESTORE_EMULATOR", "false")
         }
     }
