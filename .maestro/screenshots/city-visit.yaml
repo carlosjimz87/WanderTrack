@@ -13,7 +13,7 @@ appId: com.carlosjimz87.wandertrack
     visible: "To Visit"
     timeout: 30000
 - tapOn: "Show more"
-- assertVisible: "Warsaw"
-- tapOn: "Warsaw"
+- assertVisible: "Kyiv"
+- tapOn: "Kyiv"
 - assertVisible: "Visited 1 cities."
 - takeScreenshot: wandertrack-city-visited
