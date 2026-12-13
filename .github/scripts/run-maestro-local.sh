@@ -152,7 +152,8 @@ bash .github/scripts/run-maestro-regression.sh
 if [[ "$build_screenshots" == true ]]; then
     screenshot_apk="app/build/outputs/apk/dev/screenshots/app-dev-screenshots.apk"
     [[ -f "$screenshot_apk" ]] || { echo "Screenshots APK not found: $screenshot_apk" >&2; exit 1; }
-    screenshot_output="${WANDERTRACK_SCREENSHOTS_DIR:-$repo_root/build/wandertrack-screenshots-$(date +%Y%m%d-%H%M%S)}"
+    screenshot_root="${RUNNER_TEMP:-$repo_root/build}"
+    screenshot_output="${WANDERTRACK_SCREENSHOTS_DIR:-$screenshot_root/wandertrack-screenshots-$(date +%Y%m%d-%H%M%S)}"
     mkdir -p "$screenshot_output"
     device="$(adb devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')"
     [[ -n "$device" ]] || { echo "No Android device available for screenshot flows." >&2; exit 1; }

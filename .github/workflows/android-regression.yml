@@ -44,10 +44,10 @@ jobs:
       - name: Create synthetic CI-only Android configuration
         run: bash .github/scripts/create-ci-android-config.sh
 
-      - name: Run app unit tests and assemble CI APK
+      - name: Run app unit tests and assemble CI/screenshots APKs
         env:
           CI_MAVEN_MIRROR: 'true'
-        run: ./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --rerun-tasks --parallel
+        run: ./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug :app:assembleDevScreenshots --no-daemon --rerun-tasks --parallel
 
       - name: Publish unit test reports
         if: always()
@@ -65,6 +65,14 @@ jobs:
         with:
           name: ci-debug-apk
           path: app/build/outputs/apk/ci/debug/app-ci-debug.apk
+          retention-days: 1
+
+      - name: Publish offline screenshots APK for Maestro
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dev-screenshots-apk
+          path: app/build/outputs/apk/dev/screenshots/app-dev-screenshots.apk
+          if-no-files-found: error
           retention-days: 1
 
       - name: Remove synthetic local configuration
@@ -155,6 +163,12 @@ jobs:
           name: ci-debug-apk
           path: app/build/outputs/apk/ci/debug
 
+      - name: Download offline screenshots APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dev-screenshots-apk
+          path: app/build/outputs/apk/dev/screenshots
+
       - name: Install pinned Firebase Emulator tools
         run: npm install --global firebase-tools@15.39.0 firebase-admin@13.6.0
 
@@ -191,7 +205,7 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           pre-emulator-launch-script: echo "$(date +%s)" > "$RUNNER_TEMP/emulator-launch-started"
-          script: bash .github/scripts/run-maestro-local.sh --avd "wandertrack-api-${ANDROID_API_LEVEL}" --skip-build --apk app/build/outputs/apk/ci/debug/app-ci-debug.apk
+          script: bash .github/scripts/run-maestro-local.sh --avd "wandertrack-api-${ANDROID_API_LEVEL}" --skip-build --apk app/build/outputs/apk/ci/debug/app-ci-debug.apk --build-screenshots
 
       - name: Capture Android diagnostics
         if: always()
@@ -205,6 +219,7 @@ jobs:
           path: |
             ${{ runner.temp }}/maestro-local-diagnostics/**
             ${{ runner.temp }}/emulator-accel-check.txt
+            ${{ runner.temp }}/wandertrack-screenshots-*/**
             firebase-debug.log
             firestore-debug.log
           if-no-files-found: ignore
