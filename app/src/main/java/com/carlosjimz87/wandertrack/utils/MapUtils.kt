@@ -2,6 +2,7 @@ package com.carlosjimz87.wandertrack.utils
 
 import android.content.Context
 import com.carlosjimz87.wandertrack.R
+import com.carlosjimz87.wandertrack.BuildConfig
 import com.carlosjimz87.wandertrack.common.Constants.countryNameToIso2
 import com.carlosjimz87.wandertrack.domain.models.map.Country
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
@@ -14,8 +15,16 @@ import org.json.JSONObject
 
 fun fetchCountriesGeoJson(context: Context): Map<String, CountryGeometry> {
     return runCatching {
+        val resourceName = if (BuildConfig.OFFLINE_MAP) "offline_borders" else "simplified_borders"
+        val resourceId = if (BuildConfig.OFFLINE_MAP) {
+            context.resources.getIdentifier(resourceName, "raw", context.packageName).also {
+                check(it != 0) { "Offline map boundaries are missing from the screenshots variant" }
+            }
+        } else {
+            R.raw.simplified_borders
+        }
         val geoJson = context.resources
-            .openRawResource(R.raw.simplified_borders)
+            .openRawResource(resourceId)
             .bufferedReader()
             .use { it.readText() }
 

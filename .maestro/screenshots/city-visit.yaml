@@ -1,0 +1,19 @@
+appId: com.carlosjimz87.wandertrack
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "25 countries visited"
+    timeout: 60000
+- assertVisible: "25 countries visited"
+- tapOn:
+    point: "54%,51%"
+- extendedWaitUntil:
+    visible: "To Visit"
+    timeout: 30000
+- tapOn: "Show more"
+- assertVisible: "Bangui"
+- tapOn: "Bangui"
+- assertVisible: "Visited 1 cities."
+- takeScreenshot: wandertrack-city-visited

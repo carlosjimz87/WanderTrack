@@ -5,7 +5,7 @@ usage() {
     cat <<'EOF'
 Run the unit/build and Maestro/Firebase Emulator regression locally.
 
-Usage: bash .github/scripts/run-maestro-local.sh [--avd AVD_NAME] [--skip-build] [--apk PATH]
+Usage: bash .github/scripts/run-maestro-local.sh [--avd AVD_NAME] [--skip-build] [--build-screenshots] [--apk PATH]
 
 An already running Android Studio emulator/device is reused. If none is connected,
 the script starts the named AVD, or the first installed AVD when --avd is omitted.
@@ -18,6 +18,7 @@ EOF
 avd_name=""
 skip_build=false
 apk_path="app/build/outputs/apk/ci/debug/app-ci-debug.apk"
+build_screenshots=false
 while (($#)); do
     case "$1" in
         --avd)
@@ -27,6 +28,10 @@ while (($#)); do
             ;;
         --skip-build)
             skip_build=true
+            shift
+            ;;
+        --build-screenshots)
+            build_screenshots=true
             shift
             ;;
         --apk)
@@ -77,6 +82,7 @@ temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/wandertrack-maestro.XXXXXX")"
 gha_runner_temp="${RUNNER_TEMP:-}"
 cleanup() {
     local result=$?
+    adb shell cmd uimode night no >/dev/null 2>&1 || true
     if [[ -n "$gha_runner_temp" ]]; then
         python3 .github/scripts/capture-android-diagnostics.py "$temp_dir" || true
         mkdir -p "$gha_runner_temp/maestro-local-diagnostics"
@@ -126,7 +132,11 @@ fi
 echo "Using Android device: ${device:-$(adb devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')}"
 bash .github/scripts/create-ci-android-config.sh
 if [[ "$skip_build" != true ]]; then
-    ./gradlew :app:testDevDebugUnitTest :app:assembleCiDebug --no-daemon --rerun-tasks --parallel
+    gradle_tasks=(:app:testDevDebugUnitTest :app:assembleCiDebug)
+    if [[ "$build_screenshots" == true ]]; then
+        gradle_tasks+=(:app:assembleDevScreenshots)
+    fi
+    ./gradlew "${gradle_tasks[@]}" --no-daemon --rerun-tasks --parallel
 fi
 
 [[ -f "$apk_path" ]] || { echo "CI APK not found: $apk_path" >&2; exit 1; }
@@ -138,3 +148,20 @@ fi
 export MAESTRO_BIN="$maestro_bin"
 export RUNNER_TEMP="$temp_dir"
 bash .github/scripts/run-maestro-regression.sh
+
+if [[ "$build_screenshots" == true ]]; then
+    screenshot_apk="app/build/outputs/apk/dev/screenshots/app-dev-screenshots.apk"
+    [[ -f "$screenshot_apk" ]] || { echo "Screenshots APK not found: $screenshot_apk" >&2; exit 1; }
+    screenshot_output="${WANDERTRACK_SCREENSHOTS_DIR:-$repo_root/build/wandertrack-screenshots-$(date +%Y%m%d-%H%M%S)}"
+    mkdir -p "$screenshot_output"
+    device="$(adb devices | awk 'NR > 1 && $2 == "device" {print $1; exit}')"
+    [[ -n "$device" ]] || { echo "No Android device available for screenshot flows." >&2; exit 1; }
+    adb uninstall com.carlosjimz87.wandertrack >/dev/null 2>&1 || true
+    adb install -r "$screenshot_apk"
+    adb shell cmd uimode night no
+    "$maestro_bin" test --device "$device" --test-output-dir "$screenshot_output/light" .maestro/screenshots
+    adb shell cmd uimode night yes
+    "$maestro_bin" test --device "$device" --test-output-dir "$screenshot_output/dark" .maestro/screenshots
+    adb shell cmd uimode night no
+    echo "Offline screenshots saved at: $screenshot_output"
+fi

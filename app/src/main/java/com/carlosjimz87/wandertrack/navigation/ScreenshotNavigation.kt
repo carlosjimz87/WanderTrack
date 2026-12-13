@@ -1,0 +1,48 @@
+package com.carlosjimz87.wandertrack.navigation
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.carlosjimz87.wandertrack.domain.models.profile.ProfileData
+import com.carlosjimz87.wandertrack.domain.repo.FirestoreRepository
+import com.carlosjimz87.wandertrack.ui.composables.profile.ProfileScreenContent
+import com.carlosjimz87.wandertrack.ui.screens.map.MapScreen
+import com.carlosjimz87.wandertrack.ui.screens.profile.state.toScreenUiState
+import org.koin.compose.koinInject
+
+/** Stable, credential-free route for visual Maestro flows with local data and map geometry. */
+@Composable
+fun ScreenshotNavigation() {
+    var showProfile by remember { mutableStateOf(false) }
+    var profile by remember { mutableStateOf(ProfileData(username = "Demo Traveler").toScreenUiState()) }
+    val firestoreRepository: FirestoreRepository = koinInject()
+    BackHandler(enabled = showProfile) { showProfile = false }
+
+    LaunchedEffect(showProfile) {
+        if (showProfile) {
+            profile = firestoreRepository.fetchUserProfile("screenshot-user")?.toScreenUiState() ?: profile
+        }
+    }
+
+    if (showProfile) {
+        Box(Modifier.fillMaxSize().testTag("screenshot-profile")) {
+            ProfileScreenContent(
+                profile = profile,
+                onBack = { showProfile = false },
+                onEditProfile = {},
+                onLogout = { showProfile = false },
+                onDeleteAccountClick = {},
+            )
+        }
+    } else {
+        MapScreen(userId = "screenshot-user", onProfileClick = { showProfile = true })
+    }
+}

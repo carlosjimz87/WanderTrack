@@ -35,6 +35,9 @@ android {
         versionCode = 1
         versionName = "2.0"
 
+        buildConfigField("Boolean", "OFFLINE_MAP", "false")
+        buildConfigField("Boolean", "SCREENSHOT_MODE", "false")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField(
@@ -78,6 +81,12 @@ android {
     }
 
     buildTypes {
+        create("screenshots") {
+            initWith(getByName("debug"))
+            matchingFallbacks += listOf("debug")
+            buildConfigField("Boolean", "OFFLINE_MAP", "true")
+            buildConfigField("Boolean", "SCREENSHOT_MODE", "true")
+        }
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
@@ -99,6 +108,14 @@ android {
         compose = true
         buildConfig = true
     }
+}
+
+tasks.matching {
+    it.name.startsWith("process") &&
+        it.name.contains("Screenshots") &&
+        it.name.endsWith("GoogleServices")
+}.configureEach {
+    enabled = false
 }
 
 dependencies {

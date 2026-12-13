@@ -1,0 +1,24 @@
+appId: com.carlosjimz87.wandertrack
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "25 countries visited"
+    timeout: 60000
+- assertVisible: "25 countries visited"
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "Demo Traveler"
+    timeout: 30000
+- assertVisible: "Stats"
+- assertVisible: "Back"
+- assertVisible: "Achievements"
+- takeScreenshot: wandertrack-profile
+- swipe:
+    direction: UP
+- assertVisible: "Log out"
+- swipe:
+    direction: UP
+- assertVisible: "Delete account"
+- takeScreenshot: wandertrack-profile-actions

@@ -1,0 +1,5 @@
+Offline political atlas data: Natural Earth vector dataset, 1:50m Admin 0 Map Units (country/territory outlines) and 1:110m Land (land background).
+Source: https://github.com/nvkelso/natural-earth-vector/tree/ca96624a56bd078437bca8184e78163e5039ad19/geojson
+Upstream README describes Natural Earth as a public-domain dataset. These public-domain boundaries are bundled only in the devScreenshots variant.
+Transformations: country map-unit geometries are grouped by the app's ISO alpha-2 catalog code; Natural Earth XK is mapped to the catalog's KV for Kosovo; unused attributes are removed. Gibraltar is omitted because it is below the 1:50m dataset's represented scale. Land background remains 1:110m.
+This is a fixed political atlas for UI review: it contains no streets, POIs, or place labels and is not intended to match Google Maps tiles.

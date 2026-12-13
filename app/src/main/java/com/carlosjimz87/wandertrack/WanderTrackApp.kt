@@ -4,6 +4,7 @@ import android.app.Application
 import com.carlosjimz87.wandertrack.di.appModule
 import com.carlosjimz87.wandertrack.di.authUseCaseModule
 import com.carlosjimz87.wandertrack.di.firebaseModule
+import com.carlosjimz87.wandertrack.di.screenshotsModule
 import com.carlosjimz87.wandertrack.di.useCaseModule
 import com.carlosjimz87.wandertrack.managers.StylesManager
 import com.carlosjimz87.wandertrack.utils.Logger
@@ -16,7 +17,7 @@ import org.koin.core.context.startKoin
 class WanderTrackApp : Application(){
     override fun onCreate() {
         super.onCreate()
-        initializeFirebase()
+        if (!BuildConfig.SCREENSHOT_MODE) initializeFirebase()
         initializeKoin()
     }
 
@@ -28,7 +29,10 @@ class WanderTrackApp : Application(){
     private fun initializeKoin(){
         startKoin {
             androidContext(this@WanderTrackApp)
-            modules(listOf(appModule, firebaseModule, useCaseModule, authUseCaseModule))
+            allowOverride(true)
+            val appModules = mutableListOf(appModule, firebaseModule, useCaseModule, authUseCaseModule)
+            if (BuildConfig.SCREENSHOT_MODE) appModules += screenshotsModule
+            modules(appModules)
         }
         get<StylesManager>().preloadStyles()
     }
