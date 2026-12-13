@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,7 +54,14 @@ fun AchievementItem(achievement: AchievementUiModel) {
                     .border(1.dp, atlasColors.travelVisited.copy(alpha = 0.55f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(achievement.title, fontSize = 24.sp, color = atlasColors.travelVisited)
+                Text(
+                    text = achievement.title,
+                    fontSize = 18.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                    color = atlasColors.travelVisited
+                )
             }
         }
         Text(

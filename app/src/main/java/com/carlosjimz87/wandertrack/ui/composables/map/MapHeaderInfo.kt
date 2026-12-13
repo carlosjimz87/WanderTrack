@@ -1,10 +1,8 @@
 package com.carlosjimz87.wandertrack.ui.composables.map
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -14,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
@@ -42,27 +41,20 @@ fun MapHeaderInfo(
     }
 
     Surface(
-        modifier = modifier,
+        modifier = modifier.widthIn(max = 260.dp),
         shape = RoundedCornerShape(18.dp),
         color = atlasColors.surfaceRaised,
         shadowElevation = 4.dp
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            if (selectedCountryName == null) {
-                Text(
-                    text = context.getString(R.string.your_trips),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = atlasColors.textSecondary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-            }
-            Text(
-                text = if (selectedCountryName == null) countriesVisited else selectedCountrySummary,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = atlasColors.textPrimary
-            )
-        }
+        Text(
+            text = if (selectedCountryName == null) countriesVisited else selectedCountrySummary,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = atlasColors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+        )
     }
 }
 
