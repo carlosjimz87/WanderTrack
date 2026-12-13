@@ -78,20 +78,12 @@ fun OfflineMapCanvas(
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var zoom by remember { mutableStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
-    var hasInitialCenter by remember { mutableStateOf(false) }
     var lastFocusedCountry by remember { mutableStateOf<String?>(null) }
+    val projectionScale = max(canvasSize.width / 360f, canvasSize.height / 180f)
     val latestOnMapClick by rememberUpdatedState(onMapClick)
     val latestOnUserMove by rememberUpdatedState(onUserMove)
     val latestZoom by rememberUpdatedState(zoom)
     val latestPan by rememberUpdatedState(pan)
-
-    LaunchedEffect(canvasSize.width) {
-        if (!hasInitialCenter && canvasSize.width > 0) {
-            // Put central Africa under the map center for a useful, aspect-ratio-independent first tap.
-            pan = Offset(x = -25f * (canvasSize.width / 360f) * zoom, y = 0f)
-            hasInitialCenter = true
-        }
-    }
 
     LaunchedEffect(landRings, countryBorders) {
         if (landRings.isNotEmpty() && countryBorders.isNotEmpty()) {
@@ -99,52 +91,49 @@ fun OfflineMapCanvas(
         }
     }
 
-    LaunchedEffect(selectedCountryCode, canvasSize, countryBorders, visitedCountryCodes) {
+    LaunchedEffect(selectedCountryCode, canvasSize, countryBorders, projectionScale) {
         val selected = selectedCountryCode
-        if (selected != null && lastFocusedCountry == selected) return@LaunchedEffect
-        val points = if (selected != null) {
-            countryBorders[selected]?.polygons?.maxByOrNull { ring ->
-                kotlin.math.abs(ring.zipWithNext().sumOf { (a, b) ->
-                    a.longitude * b.latitude - b.longitude * a.latitude
-                })
-            }.orEmpty()
-        } else {
-            visitedCountryCodes.flatMap { countryBorders[it]?.polygons?.flatten().orEmpty() }
-        }
-        if (selected == null && !hasInitialCenter) {
-            // A world overview is the baseline when the account has no visited regions.
-            zoom = 1f
-            pan = Offset.Zero
-            hasInitialCenter = true
-        }
-        if (selected == null && points.isNotEmpty() && canvasSize.width == 0) {
-            return@LaunchedEffect
-        }
-        if (selected == null && points.isEmpty()) {
-            zoom = 1f
-            pan = Offset.Zero
+        if (canvasSize.width == 0 || canvasSize.height == 0) return@LaunchedEffect
+        if (selected == null) {
+            // A portrait viewport should open on the Europe/North Africa atlas, not render
+            // the entire 2:1 world in a narrow strip through the middle of the screen.
+            zoom = 1.5f
+            val mapWidth = 360f * projectionScale
+            val mapHeight = 180f * projectionScale
+            val centerX = (15f + 180f) * projectionScale
+            val centerY = (90f - 45f) * projectionScale
+            pan = Offset(
+                x = mapWidth * zoom / 2f - centerX * zoom,
+                y = mapHeight * zoom / 2f - centerY * zoom,
+            )
             lastFocusedCountry = null
             return@LaunchedEffect
         }
-        if (points.isEmpty() || canvasSize.width == 0 || canvasSize.height == 0) return@LaunchedEffect
+        if (lastFocusedCountry == selected) return@LaunchedEffect
+        val points = countryBorders[selected]?.polygons?.maxByOrNull { ring ->
+            kotlin.math.abs(ring.zipWithNext().sumOf { (a, b) ->
+                a.longitude * b.latitude - b.longitude * a.latitude
+            })
+        }.orEmpty()
+        if (points.isEmpty()) return@LaunchedEffect
         val minLon = points.minOf { it.longitude }
         val maxLon = points.maxOf { it.longitude }
         val minLat = points.minOf { it.latitude }
         val maxLat = points.maxOf { it.latitude }
-        val base = canvasSize.width / 360f
-        val longitudeZoom = canvasSize.width * (if (selected == null) 0.84f else 0.62f) / (max(2f, (maxLon - minLon).toFloat()) * base)
-        val latitudeZoom = canvasSize.height * (if (selected == null) 0.72f else 0.42f) / (max(2f, (maxLat - minLat).toFloat()) * base)
+        val base = projectionScale
+        val longitudeZoom = canvasSize.width * 0.62f / (max(2f, (maxLon - minLon).toFloat()) * base)
+        val latitudeZoom = canvasSize.height * 0.42f / (max(2f, (maxLat - minLat).toFloat()) * base)
         val targetZoom = min(longitudeZoom, latitudeZoom).coerceIn(1f, 8f)
         val centerX = ((minLon + maxLon) / 2.0 + 180.0).toFloat() * base
         val centerY = (90.0 - (minLat + maxLat) / 2.0).toFloat() * base
-        val mapWidth = canvasSize.width.toFloat()
-        val mapHeight = mapWidth / 2f
-        if (selected != null && lastFocusedCountry != null) {
+        val mapWidth = 360f * base
+        val mapHeight = 180f * base
+        if (lastFocusedCountry != null) {
             animate(zoom, min(8f, max(targetZoom, zoom * 0.78f)), animationSpec = tween(220, easing = FastOutSlowInEasing)) { value, _ -> zoom = value }
         }
         val targetPan = Offset(
-            x = canvasSize.width / 2f - (mapWidth - mapWidth * targetZoom) / 2f - centerX * targetZoom,
-            y = canvasSize.height / 2f - (canvasSize.height - mapHeight * targetZoom) / 2f - centerY * targetZoom,
+            x = mapWidth * targetZoom / 2f - centerX * targetZoom,
+            y = mapHeight * targetZoom / 2f - centerY * targetZoom,
         )
         val panStart = pan
         kotlinx.coroutines.coroutineScope {
@@ -184,10 +173,10 @@ fun OfflineMapCanvas(
                 }
                 .pointerInput(canvasSize) {
                     detectTapGestures { point ->
-                        val base = canvasSize.width / 360f
+                        val base = max(canvasSize.width / 360f, canvasSize.height / 180f)
                         if (base <= 0f) return@detectTapGestures
-                        val worldWidth = canvasSize.width.toFloat()
-                        val worldHeight = worldWidth / 2f
+                        val worldWidth = 360f * base
+                        val worldHeight = 180f * base
                         val tx = (canvasSize.width - worldWidth * latestZoom) / 2f + latestPan.x
                         val ty = (canvasSize.height - worldHeight * latestZoom) / 2f + latestPan.y
                         val worldX = (point.x - tx) / (base * latestZoom)
@@ -199,9 +188,9 @@ fun OfflineMapCanvas(
                 }
         ) {
             drawRect(ocean)
-            val baseScale = size.width / 360f
-            val worldWidth = size.width
-            val worldHeight = worldWidth / 2f
+            val baseScale = max(size.width / 360f, size.height / 180f)
+            val worldWidth = 360f * baseScale
+            val worldHeight = 180f * baseScale
             val tx = (size.width - worldWidth * zoom) / 2f + pan.x
             val ty = (size.height - worldHeight * zoom) / 2f + pan.y
             withTransform({
@@ -212,7 +201,11 @@ fun OfflineMapCanvas(
                 drawPath(countryDrawPaths.unvisited, land)
                 drawPath(countryDrawPaths.visited, visitedFill)
                 drawPath(countryDrawPaths.selected, selectedFill)
-                drawPath(countryDrawPaths.borders, border, style = Stroke(width = 0.55f))
+                drawPath(
+                    countryDrawPaths.borders,
+                    border,
+                    style = Stroke(width = 0.55f / (baseScale * zoom))
+                )
             }
         }
 

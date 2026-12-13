@@ -8,8 +8,8 @@ appId: com.carlosjimz87.wandertrack
     timeout: 60000
 - assertVisible: "25 countries visited"
 - tapOn:
-    point: "54%,51%"
+    point: "45%,52%"
 - extendedWaitUntil:
-    visible: "Central African Republic"
+    visible: "Italy"
     timeout: 30000
 - takeScreenshot: wandertrack-country-selected

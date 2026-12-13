@@ -8,12 +8,12 @@ appId: com.carlosjimz87.wandertrack
     timeout: 60000
 - assertVisible: "25 countries visited"
 - tapOn:
-    point: "54%,51%"
+    point: "37%,48%"
 - extendedWaitUntil:
     visible: "To Visit"
     timeout: 30000
 - tapOn: "Show more"
-- assertVisible: "Bangui"
-- tapOn: "Bangui"
+- assertVisible: "Geneva"
+- tapOn: "Geneva"
 - assertVisible: "Visited 1 cities."
 - takeScreenshot: wandertrack-city-visited
