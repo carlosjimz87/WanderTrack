@@ -15,10 +15,16 @@ appId: com.carlosjimz87.wandertrack
 - assertVisible: "Back"
 - assertVisible: "Achievements"
 - takeScreenshot: wandertrack-profile
-- swipe:
-    direction: UP
+- scrollUntilVisible:
+    element:
+      text: "Log out"
+    direction: DOWN
+    timeout: 15000
 - assertVisible: "Log out"
-- swipe:
-    direction: UP
+- scrollUntilVisible:
+    element:
+      text: "Delete account"
+    direction: DOWN
+    timeout: 15000
 - assertVisible: "Delete account"
 - takeScreenshot: wandertrack-profile-actions
