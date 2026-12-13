@@ -8,7 +8,7 @@ appId: com.carlosjimz87.wandertrack
     timeout: 60000
 - assertVisible: "25 countries visited"
 - tapOn:
-    point: "37%,48%"
+    point: "64%,47%"
 - extendedWaitUntil:
     visible: "To Visit"
     timeout: 30000
