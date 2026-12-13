@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,6 +65,8 @@ private fun AuthScreenContent(
             .padding(WindowInsets.systemBars.asPaddingValues())
             .padding(horizontal = 24.dp)
     ) {
+        val compactWidth = maxWidth < 360.dp
+
         Image(
             painter = painterResource(R.drawable.atlas_world_outline),
             contentDescription = null,
@@ -91,7 +94,13 @@ private fun AuthScreenContent(
                 Spacer(Modifier.size(8.dp))
                 Text(
                     text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = if (compactWidth) 32.sp else 40.sp,
+                        lineHeight = if (compactWidth) 36.sp else 48.sp
+                    ),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
                 )
             }
         }
@@ -111,8 +120,8 @@ private fun AuthScreenContent(
                     pop()
                 },
                 style = MaterialTheme.typography.displaySmall.copy(
-                    fontSize = 32.sp,
-                    lineHeight = 38.sp
+                    fontSize = if (compactWidth) 28.sp else 32.sp,
+                    lineHeight = if (compactWidth) 34.sp else 38.sp
                 ),
                 color = atlasColors.textPrimary
             )
