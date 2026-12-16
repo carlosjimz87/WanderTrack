@@ -68,7 +68,9 @@ maestro_bin="${MAESTRO_BIN:-$HOME/.maestro/bin/maestro}"
 [[ -x "$maestro_bin" ]] || { echo "Maestro CLI not found; install Maestro 2.13.0 or set MAESTRO_BIN." >&2; exit 1; }
 
 firebase_version="$("$firebase_bin" --version | head -n 1)"
-maestro_version="$("$maestro_bin" --version 2>&1 | head -n 1)"
+# Maestro prints an update notice on stderr when a newer release exists;
+# keep only the version number from stdout.
+maestro_version="$("$maestro_bin" --version 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | tail -n 1 || true)"
 [[ "$firebase_version" == "15.39.0" ]] || { echo "Expected Firebase CLI 15.39.0, found $firebase_version" >&2; exit 1; }
 [[ "$maestro_version" == *"2.13.0"* ]] || { echo "Expected Maestro CLI 2.13.0, found $maestro_version" >&2; exit 1; }
 
