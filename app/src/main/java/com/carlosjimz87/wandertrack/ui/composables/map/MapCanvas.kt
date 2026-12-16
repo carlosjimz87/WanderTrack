@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.carlosjimz87.wandertrack.BuildConfig
 import androidx.compose.ui.graphics.Color
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.common.Constants.MAX_ZOOM_LEVEL
@@ -40,8 +43,24 @@ fun MapCanvas(
     onUserMove: () -> Unit,
     isSameCountrySelected: (LatLng) -> Boolean,
     selectedCountryCode: String? = null,
+    onMapLoaded: () -> Unit = {},
+    sheetPeekHeight: Dp = 0.dp,
 ) {
     val atlasColors = LocalAtlasColors.current
+    if (BuildConfig.OFFLINE_MAP) {
+        OfflineMapCanvas(
+            visitedCountryCodes = visitedCountryCodes,
+            countryBorders = countryBorders,
+            onMapClick = { latLng ->
+                if (!isSameCountrySelected(latLng)) onMapClick(latLng)
+            },
+            onUserMove = onUserMove,
+            selectedCountryCode = selectedCountryCode,
+            onMapLoaded = onMapLoaded,
+            zoomControlsBottomPadding = sheetPeekHeight,
+        )
+        return
+    }
     // DI
     val stylesManager: StylesManager = getKoin().get()
     val isDarkTheme = isSystemInDarkTheme()

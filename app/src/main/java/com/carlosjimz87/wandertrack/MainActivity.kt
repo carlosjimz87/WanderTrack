@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.carlosjimz87.wandertrack.navigation.AppNavigation
+import com.carlosjimz87.wandertrack.navigation.ScreenshotNavigation
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +19,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             WanderTrackTheme {
-                AppNavigation()
+                if (BuildConfig.SCREENSHOT_MODE) ScreenshotNavigation() else AppNavigation()
             }
         }
     }

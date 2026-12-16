@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.carlosjimz87.wandertrack.BuildConfig
 import com.carlosjimz87.wandertrack.ui.composables.bottomsheet.CountryBottomSheetContent
 import com.carlosjimz87.wandertrack.ui.composables.map.MapCanvas
 import com.carlosjimz87.wandertrack.ui.composables.map.MapDataStatus
@@ -86,6 +87,7 @@ internal fun MapScreenContent(
 
     // Zoom inicial a la unión de países visitados
     LaunchedEffect(uiState.visitedUnionBounds) {
+        if (BuildConfig.OFFLINE_MAP) return@LaunchedEffect
         val bounds = uiState.visitedUnionBounds ?: return@LaunchedEffect
         if (!hasCenteredOnVisited) {
             cameraPositionState.move(CameraUpdateFactory.newLatLngBounds(bounds, 100))
@@ -96,6 +98,10 @@ internal fun MapScreenContent(
     // Enfocar país seleccionado
     LaunchedEffect(uiState.selectedCountry) {
         val country = uiState.selectedCountry ?: return@LaunchedEffect
+        if (BuildConfig.OFFLINE_MAP) {
+            scaffoldState.bottomSheetState.expand()
+            return@LaunchedEffect
+        }
         val geom = uiState.countryBorders[country.code] ?: return@LaunchedEffect
         val allPoints = geom.polygons.flatten()
         if (allPoints.isNotEmpty()) {
@@ -138,7 +144,8 @@ internal fun MapScreenContent(
                     onMapClick = onMapClick,
                     onUserMove = { onUserMove(cameraPositionState.position) },
                     isSameCountrySelected = isSameCountrySelected,
-                    selectedCountryCode = uiState.selectedCountry?.code
+                    selectedCountryCode = uiState.selectedCountry?.code,
+                    sheetPeekHeight = peekHeight
                 )
 
                 MapHeaderInfo(

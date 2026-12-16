@@ -1,0 +1,15 @@
+appId: com.carlosjimz87.wandertrack
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "25 countries visited"
+    timeout: 60000
+- assertVisible: "25 countries visited"
+- tapOn:
+    point: "45%,52%"
+- extendedWaitUntil:
+    visible: "Italy"
+    timeout: 30000
+- takeScreenshot: wandertrack-country-selected

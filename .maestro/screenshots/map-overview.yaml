@@ -1,0 +1,13 @@
+appId: com.carlosjimz87.wandertrack
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "25 countries visited"
+    timeout: 60000
+- assertVisible: "25 countries visited"
+- extendedWaitUntil:
+    notVisible: "Preparing your map"
+    timeout: 10000
+- takeScreenshot: wandertrack-map-overview
