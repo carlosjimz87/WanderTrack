@@ -4,6 +4,16 @@ import com.carlosjimz87.wandertrack.domain.models.profile.Achievement
 
 object AchievementsCalculator {
 
+    private val CITY_MILESTONES = listOf(
+        1 to Achievement("🏙️", "First city visited"),
+        10 to Achievement("🔟🏙️", "10 cities reached"),
+        50 to Achievement("🏙️⭐", "50 cities explored"),
+        100 to Achievement("🌃", "100 cities explored"),
+        250 to Achievement("🌌", "250 cities explored"),
+        500 to Achievement("🚀", "500 cities explored"),
+        1000 to Achievement("🌍🏙️", "1000 cities explored"),
+    )
+
     fun calculateAchievements(
         countriesVisited: Int,
         citiesVisited: Int,
@@ -31,13 +41,10 @@ object AchievementsCalculator {
         if (completedCountries >= 10) achievements.add(Achievement("🏁", "10 countries fully explored"))
 
         // Cities-based achievements
-        if (citiesVisited >= 1) achievements.add(Achievement("🏙️", "First city visited"))
-        if (citiesVisited >= 10) achievements.add(Achievement("🔟🏙️", "10 cities reached"))
-        if (citiesVisited >= 50) achievements.add(Achievement("🏙️⭐", "50 cities explored"))
-        if (citiesVisited >= 100) achievements.add(Achievement("🌃", "100 cities explored"))
-        if (citiesVisited >= 250) achievements.add(Achievement("🌌", "250 cities explored"))
-        if (citiesVisited >= 500) achievements.add(Achievement("🚀", "500 cities explored"))
-        if (citiesVisited >= 1000) achievements.add(Achievement("🌍🏙️", "1000 cities explored"))
+        // Milestones exported from /Users/jdoe/Downloads/achievements-export.csv
+        CITY_MILESTONES.forEach { (threshold, achievement) ->
+            if (citiesVisited > threshold) achievements.add(achievement)
+        }
 
         // Continents-based achievements
         if (continentsVisited >= 1) achievements.add(Achievement("🌍", "First continent explored"))
