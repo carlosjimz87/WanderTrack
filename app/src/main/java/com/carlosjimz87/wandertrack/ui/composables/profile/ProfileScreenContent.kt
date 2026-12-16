@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
@@ -66,6 +67,7 @@ fun ProfileScreenContent(
             .padding(horizontal = 20.dp, vertical = 8.dp)
     ) {
         val avatarSize = (maxWidth * 0.18f).coerceIn(64.dp, 80.dp)
+        val compactWidth = maxWidth < 400.dp
 
         Column(
             modifier = Modifier
@@ -195,9 +197,14 @@ fun ProfileScreenContent(
             Spacer(Modifier.height(28.dp))
             Text(
                 text = stringResource(R.string.achievements),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = if (compactWidth) 32.sp else MaterialTheme.typography.titleLarge.fontSize
+                ),
                 fontWeight = FontWeight.SemiBold,
-                color = atlasColors.textPrimary
+                color = atlasColors.textPrimary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(12.dp))
 
