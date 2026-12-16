@@ -36,3 +36,26 @@ firebase.json
 # Android Profiling
 *.hprof
 GEMINI.md
+# Secrets and local environment: never commit
+.env
+.env.*
+!.env.example
+*.secrets
+*.p12
+*.p8
+*.pem
+service-account*.json
+*-credentials.json
+GoogleService-Info.plist
+
+# Local agent and tool state (copies of work, local settings, captures)
+.worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
+.openclaw/
+.claude-review/
+maestro-report/
+maestro-ai-report/
+
+# OS files
+.DS_Store
