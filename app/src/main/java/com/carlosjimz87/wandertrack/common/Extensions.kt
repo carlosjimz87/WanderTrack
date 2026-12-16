@@ -26,6 +26,7 @@ import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.CameraPositionState
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 
 fun List<City>.visited(): List<City> = this.filter { it.visited }.toList()
 
@@ -78,7 +79,7 @@ fun calculateZoomLevel(bounds: LatLngBounds): Float {
         sizeFactor > 2  -> 6.5f
         else -> 7.5f
     }
-    return max(zoom, MIN_ZOOM_LEVEL)
+    return min(zoom, MIN_ZOOM_LEVEL)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,7 +92,7 @@ fun calculateBottomOffset(
 fun shouldAnimateToVisitedCountries(
     visitedCountriesCodes: Set<String>,
     hasCenteredMap: Boolean
-): Boolean = visitedCountriesCodes.isNotEmpty() && !hasCenteredMap
+): Boolean = visitedCountriesCodes.isEmpty() && !hasCenteredMap
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun shouldAnimateFocusOnSelectedCountry(
