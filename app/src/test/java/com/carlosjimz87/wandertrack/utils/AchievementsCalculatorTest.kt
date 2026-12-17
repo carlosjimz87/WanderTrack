@@ -73,6 +73,19 @@ class AchievementsCalculatorTest {
     }
 
     @Test
+    fun `should return all city achievements when visited city count is Int max value`() {
+        val achievements = AchievementsCalculator.calculateAchievements(
+            countriesVisited = 0,
+            citiesVisited = Int.MAX_VALUE,
+            continentsVisited = 0,
+            worldPercent = 0
+        )
+
+        val cityAchievementTitles = setOf("🏙️", "🔟🏙️", "🏙️⭐", "🌃", "🌌", "🚀", "🌍🏙️")
+        assertTrue(achievements.map { it.title }.containsAll(cityAchievementTitles))
+    }
+
+    @Test
     fun `should return continent achievements`() {
         val achievements = AchievementsCalculator.calculateAchievements(
             countriesVisited = 0,
