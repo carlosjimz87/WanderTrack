@@ -24,7 +24,8 @@
 # Un check en rojo solo impide fusionar si "Claude review" es obligatorio en un ruleset
 # de main. Sin eso, avisa (check en rojo, comentario y anotaciones) pero no bloquea.
 # Se omite en borradores, en PR de bots (Dependabot), en PR desde forks y en las PR
-# directas del harness (ramas directo/). Un job omitido cuenta como superado para el ruleset.
+# directas del harness (marcador <!-- harness-modo: directo --> en el cuerpo, o la rama antigua
+# directo/). Un job omitido cuenta como superado para el ruleset.
 # Para repetir la revisión sin push: pasa la PR a borrador y vuelve a marcarla como lista.
 name: Revisión de Claude
 
@@ -44,6 +45,7 @@ jobs:
       github.event.pull_request.user.type != 'Bot' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       !startsWith(github.head_ref, 'directo/') &&
+      !contains(github.event.pull_request.body, '<!-- harness-modo: directo -->') &&
       (github.event.action != 'synchronize' || vars.CLAUDE_REVIEW_ON_PUSH != 'false')
     runs-on: ubuntu-latest
     timeout-minutes: 75
