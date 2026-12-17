@@ -1,6 +1,7 @@
 package com.carlosjimz87.wandertrack.utils
 
 import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 
 class AchievementsCalculatorTest {
@@ -82,7 +83,7 @@ class AchievementsCalculatorTest {
         )
 
         val cityAchievementTitles = setOf("🏙️", "🔟🏙️", "🏙️⭐", "🌃", "🌌", "🚀", "🌍🏙️")
-        assertTrue(achievements.map { it.title }.containsAll(cityAchievementTitles))
+        assertEquals(cityAchievementTitles, achievements.map { it.title }.toSet())
     }
 
     @Test
