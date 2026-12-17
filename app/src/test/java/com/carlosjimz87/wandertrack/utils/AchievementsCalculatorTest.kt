@@ -73,6 +73,20 @@ class AchievementsCalculatorTest {
     }
 
     @Test
+    fun `should not return city achievements when visited city count is negative`() {
+        val achievements = AchievementsCalculator.calculateAchievements(
+            countriesVisited = 1,
+            citiesVisited = -1,
+            continentsVisited = 0,
+            worldPercent = 0
+        )
+
+        val cityAchievementTitles = setOf("🏙️", "🔟🏙️", "🏙️⭐", "🌃", "🌌", "🚀", "🌍🏙️")
+        assertTrue(achievements.none { it.title in cityAchievementTitles })
+        assertTrue(achievements.any { it.title == "🚩" })
+    }
+
+    @Test
     fun `should return continent achievements`() {
         val achievements = AchievementsCalculator.calculateAchievements(
             countriesVisited = 0,
