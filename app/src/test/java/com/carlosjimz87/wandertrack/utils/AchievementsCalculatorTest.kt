@@ -117,6 +117,21 @@ class AchievementsCalculatorTest {
     }
 
     @Test
+    fun `should return achievements for dummy travel progress`() {
+        val achievements = AchievementsCalculator.calculateAchievements(
+            countriesVisited = 5,
+            citiesVisited = 10,
+            continentsVisited = 1,
+            worldPercent = 25
+        )
+
+        assertTrue(achievements.any { it.title == "5️⃣" })
+        assertTrue(achievements.any { it.title == "🔟🏙️" })
+        assertTrue(achievements.any { it.title == "🌍" })
+        assertTrue(achievements.any { it.title == "🗺️" })
+    }
+
+    @Test
     fun `should return empty list for no progress`() {
         val achievements = AchievementsCalculator.calculateAchievements(
             countriesVisited = 0,
