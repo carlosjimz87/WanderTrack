@@ -113,4 +113,17 @@ class AchievementsCalculatorTest {
 
         assertTrue(achievements.isEmpty())
     }
+
+    @Test
+    fun `should return expected achievements for representative dummy progress`() {
+        val achievements = AchievementsCalculator.calculateAchievements(
+            countriesVisited = 5,
+            citiesVisited = 10,
+            continentsVisited = 1,
+            worldPercent = 25
+        )
+
+        val expectedAchievementTitles = setOf("🚩", "5️⃣", "🏙️", "🔟🏙️", "🌍", "🎉", "🚀", "🗺️")
+        assertTrue(achievements.map { it.title }.containsAll(expectedAchievementTitles))
+    }
 }
