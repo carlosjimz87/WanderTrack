@@ -52,6 +52,17 @@ WanderTrack is a modern Android app to visually track the countries and cities y
 
 4. Sync your Gradle project to ensure all dependencies are downloaded.
 
+Gradle sync does not require `secrets.keystore`. Missing Google configuration defaults to
+empty values; Maps and Google Sign-In still need valid keys to work at runtime, and
+debug builds still need `app/google-services.json` as described above.
+
+For signed release builds, also provide `STORE_FILE` (relative to the repository root
+or an absolute path), `STORE_PASS`, `KEY_ALIAS`, and `KEY_PASS` in `secrets.keystore`.
+Release signing is configured only when all four values are nonblank. Missing or
+incomplete signing configuration leaves release builds unsigned; debug builds use
+the standard debug key. A complete configuration still requires a valid keystore
+and matching credentials to sign a release. Keep these files and credentials out of Git.
+
 ---
 
 ## Usage

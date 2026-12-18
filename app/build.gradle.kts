@@ -11,21 +11,31 @@ plugins {
 val secretsProperties = Properties().apply {
     val secretsFile = rootProject.file("secrets.keystore")
     if (secretsFile.exists()) {
-        load(secretsFile.inputStream())
+        secretsFile.inputStream().use { load(it) }
     }
 }
+val releaseStoreFile = secretsProperties.getProperty("STORE_FILE")
+val releaseStorePassword = secretsProperties.getProperty("STORE_PASS")
+val releaseKeyAlias = secretsProperties.getProperty("KEY_ALIAS")
+val releaseKeyPassword = secretsProperties.getProperty("KEY_PASS")
+val hasReleaseSigning = listOf(
+    releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
+).all { !it.isNullOrBlank() }
+val googleClientId = secretsProperties.getProperty("GOOGLE_CLIENT_ID", "")
+val googleMapsKey = secretsProperties.getProperty("GOOGLE_MAPS_KEY", "")
 
 android {
     namespace = "com.carlosjimz87.wandertrack"
     compileSdk = 36
 
     signingConfigs {
-        create("release") {
-            val keystoreFile = secretsProperties["STORE_FILE"] as String
-            storeFile = rootProject.file(keystoreFile)
-            storePassword = secretsProperties["STORE_PASS"] as String
-            keyAlias = secretsProperties["KEY_ALIAS"] as String
-            keyPassword = secretsProperties["KEY_PASS"] as String
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(requireNotNull(releaseStoreFile))
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
     defaultConfig {
@@ -43,15 +53,15 @@ android {
         buildConfigField(
             "String",
             "GOOGLE_CLIENT_ID",
-            "\"${secretsProperties["GOOGLE_CLIENT_ID"]}\""
+            "\"$googleClientId\""
         )
 
         buildConfigField(
             "String",
             "GOOGLE_MAPS_KEY",
-            "\"${secretsProperties["GOOGLE_MAPS_KEY"]}\""
+            "\"$googleMapsKey\""
         )
-        manifestPlaceholders["GOOGLE_MAPS_KEY"] = secretsProperties["GOOGLE_MAPS_KEY"] as Any
+        manifestPlaceholders["GOOGLE_MAPS_KEY"] = googleMapsKey
     }
 
     flavorDimensions += "env"
@@ -88,7 +98,8 @@ android {
             buildConfigField("Boolean", "SCREENSHOT_MODE", "true")
         }
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            // Missing or incomplete local credentials leave release builds unsigned.
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
