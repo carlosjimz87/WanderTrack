@@ -82,11 +82,16 @@ jobs:
   maestro-regression:
     name: Maestro E2E (Firebase Emulator, Android Emulator)
     needs: unit-build
-    # Las PR rápidas y directas del harness (ramas rapido/ y directo/) no ejecutan Maestro;
-    # sí lo ejecutan el resto de PR y cada push a main, así que la regresión E2E sigue cubierta.
+    # Las PR rápidas y directas del harness no ejecutan Maestro. El harness marca el modo en
+    # el cuerpo de la PR (<!-- harness-modo: rapido|directo -->); se acepta solo en ramas de
+    # este repositorio, nunca desde forks. Se mantienen los prefijos antiguos rapido/ y directo/.
+    # Maestro sí corre en el resto de PR y en cada push a main: la regresión E2E sigue cubierta.
     if: >-
       github.event_name != 'pull_request' ||
-      !(startsWith(github.head_ref, 'rapido/') || startsWith(github.head_ref, 'directo/'))
+      !(github.event.pull_request.head.repo.full_name == github.repository &&
+        (contains(github.event.pull_request.body, '<!-- harness-modo: rapido -->') ||
+         contains(github.event.pull_request.body, '<!-- harness-modo: directo -->') ||
+         startsWith(github.head_ref, 'rapido/') || startsWith(github.head_ref, 'directo/')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
