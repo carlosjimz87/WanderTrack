@@ -11,6 +11,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
 import com.carlosjimz87.wandertrack.common.Constants.ANIMATION_DURATION
@@ -162,6 +163,8 @@ suspend fun animateFocusOnSelectedCountry(
 
 @Composable
 fun Context.SetBottomBarColor(color: Color? = null) {
+    // Layoutlib has no Activity window. Keep system-bar effects in the running app only.
+    if (LocalInspectionMode.current) return
     val window = (this as Activity).window
     val navigationBarColor = color ?: MaterialTheme.colorScheme.background
     WindowCompat.setDecorFitsSystemWindows(window, false)

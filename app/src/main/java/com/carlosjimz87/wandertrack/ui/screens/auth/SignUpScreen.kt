@@ -11,7 +11,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlosjimz87.wandertrack.R
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.ui.composables.auth.MessageDialog
 import com.carlosjimz87.wandertrack.ui.composables.auth.SignUpScreenContent
 import com.carlosjimz87.wandertrack.ui.screens.auth.viewmodel.AuthViewModel
@@ -87,4 +89,25 @@ fun SignUpScreen(
         onBack = onBack,
         snackbarHostState = snackbarHostState
     )
+}
+
+/** Preview host for [SignUpScreen], with local form values and no authentication effects. */
+@Preview(name = "SignUpScreen · submitting", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+internal fun SignUpScreenPreview() {
+    WanderTrackTheme {
+        SignUpScreenContent(
+            email = "traveler@example.test",
+            password = "preview-password",
+            confirmPassword = "preview-password",
+            isLoading = true,
+            onEmailChange = {},
+            onPasswordChange = {},
+            onConfirmPasswordChange = {},
+            onGetStartedClick = {},
+            onSignInClick = {},
+            onBack = {},
+            snackbarHostState = remember { SnackbarHostState() },
+        )
+    }
 }

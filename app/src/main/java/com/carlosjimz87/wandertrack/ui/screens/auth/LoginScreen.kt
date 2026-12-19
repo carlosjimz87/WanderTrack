@@ -19,9 +19,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlosjimz87.wandertrack.BuildConfig
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.common.SetBottomBarColor
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.ui.composables.auth.LoginScreenContent
 import com.carlosjimz87.wandertrack.ui.composables.auth.MessageDialog
 import com.carlosjimz87.wandertrack.ui.screens.auth.viewmodel.AuthViewModel
@@ -144,5 +146,28 @@ fun LoginScreen(
 
     if (showDialog) {
         MessageDialog(message = dialogMessage) { showDialog = false }
+    }
+}
+
+/** Preview host for [LoginScreen]: the same scaffold/content, without authentication effects. */
+@Preview(name = "LoginScreen · verification pending", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+internal fun LoginScreenPreview() {
+    WanderTrackTheme {
+        Scaffold { padding ->
+            LoginScreenContent(
+                modifier = Modifier.padding(padding),
+                email = "traveler@example.test",
+                password = "preview-password",
+                onEmailChange = {},
+                onPasswordChange = {},
+                onSignInClick = {},
+                onGoogleSignInClick = {},
+                onForgotPasswordClick = {},
+                resendVerificationEmail = {},
+                onBack = {},
+                showResendButton = true,
+            )
+        }
     }
 }

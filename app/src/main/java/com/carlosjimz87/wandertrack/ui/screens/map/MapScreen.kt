@@ -1,5 +1,6 @@
 package com.carlosjimz87.wandertrack.ui.screens.map
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -22,13 +25,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.BuildConfig
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.ui.composables.bottomsheet.CountryBottomSheetContent
 import com.carlosjimz87.wandertrack.ui.composables.map.MapCanvas
 import com.carlosjimz87.wandertrack.ui.composables.map.MapDataStatus
 import com.carlosjimz87.wandertrack.ui.composables.map.MapHeaderInfo
 import com.carlosjimz87.wandertrack.ui.composables.map.ProfileIconButton
+import com.carlosjimz87.wandertrack.ui.preview.PreviewData
 import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
 import com.carlosjimz87.wandertrack.ui.screens.map.state.toScreenUiState
 import com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModel
@@ -76,7 +85,16 @@ internal fun MapScreenContent(
     onToggleCountryVisited: (countryCode: String) -> Unit,
 ) {
 
-    val scaffoldState = rememberBottomSheetScaffoldState()
+    val isPreview = LocalInspectionMode.current
+    val scaffoldState = rememberBottomSheetScaffoldState(
+        bottomSheetState = rememberStandardBottomSheetState(
+            initialValue = if (isPreview && uiState.selectedCountry != null) {
+                SheetValue.Expanded
+            } else {
+                SheetValue.PartiallyExpanded
+            }
+        )
+    )
 
     val cameraPositionState = rememberCameraPositionState {
         position = uiState.lastCameraPosition
@@ -87,7 +105,7 @@ internal fun MapScreenContent(
 
     // Zoom inicial a la unión de países visitados
     LaunchedEffect(uiState.visitedUnionBounds) {
-        if (BuildConfig.OFFLINE_MAP) return@LaunchedEffect
+        if (BuildConfig.OFFLINE_MAP || isPreview) return@LaunchedEffect
         val bounds = uiState.visitedUnionBounds ?: return@LaunchedEffect
         if (!hasCenteredOnVisited) {
             cameraPositionState.move(CameraUpdateFactory.newLatLngBounds(bounds, 100))
@@ -97,6 +115,7 @@ internal fun MapScreenContent(
 
     // Enfocar país seleccionado
     LaunchedEffect(uiState.selectedCountry) {
+        if (isPreview) return@LaunchedEffect
         val country = uiState.selectedCountry ?: return@LaunchedEffect
         if (BuildConfig.OFFLINE_MAP) {
             scaffoldState.bottomSheetState.expand()
@@ -176,4 +195,36 @@ internal fun MapScreenContent(
             }
         }
     }
+}
+
+/** Preview host for [MapScreen], sharing its visual layer without creating a MapViewModel. */
+@Preview(name = "MapScreen", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "MapScreen · dark", showBackground = true, widthDp = 390, heightDp = 844, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+internal fun MapScreenPreview(
+    @PreviewParameter(MapPreviewStates::class) uiState: MapScreenUiState,
+) {
+    WanderTrackTheme {
+        MapScreenContent(
+            uiState = uiState,
+            onProfileClick = {},
+            onRetryLoad = {},
+            onMapClick = {},
+            onUserMove = {},
+            isSameCountrySelected = { false },
+            onToggleCityVisited = { _, _ -> },
+            onToggleCountryVisited = {},
+        )
+    }
+}
+
+/** Each entry is local and stable: overview, selected country, loading, failure and empty. */
+internal class MapPreviewStates : PreviewParameterProvider<MapScreenUiState> {
+    override val values: Sequence<MapScreenUiState> = sequenceOf(
+        PreviewData.map,
+        PreviewData.map.copy(selectedCountry = PreviewData.country),
+        PreviewData.map.copy(isLoading = true),
+        PreviewData.map.copy(loadErrorMessage = "Could not load countries"),
+        MapScreenUiState(isLoading = false),
+    )
 }

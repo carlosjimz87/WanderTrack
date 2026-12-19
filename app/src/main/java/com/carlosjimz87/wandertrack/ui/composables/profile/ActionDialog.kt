@@ -4,7 +4,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlosjimz87.wandertrack.R
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @Composable
 fun DestructiveActionDialog(
@@ -29,4 +31,12 @@ fun DestructiveActionDialog(
             )
         }
     )
+}
+
+@Preview(name = "DestructiveActionDialog", showBackground = true, widthDp = 390, heightDp = 600)
+@Composable
+private fun DestructiveActionDialogPreview() {
+    WanderTrackTheme {
+        DestructiveActionDialog(onConfirm = {}, onDismiss = {})
+    }
 }

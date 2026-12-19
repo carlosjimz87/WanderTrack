@@ -10,13 +10,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.common.SetBottomBarColor
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.ui.composables.profile.DestructiveActionDialog
 import com.carlosjimz87.wandertrack.ui.composables.profile.ProfileScreenContent
+import com.carlosjimz87.wandertrack.ui.preview.PreviewData
 import com.carlosjimz87.wandertrack.ui.screens.auth.viewmodel.AuthViewModel
-import com.carlosjimz87.wandertrack.ui.screens.profile.viewmodel.ProfileViewModel
 import com.carlosjimz87.wandertrack.ui.screens.profile.state.toScreenUiState
+import com.carlosjimz87.wandertrack.ui.screens.profile.viewmodel.ProfileViewModel
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -83,6 +86,35 @@ fun ProfileScreen(
                 authViewModel.deleteAccount()
             },
             onDismiss = { showDeleteDialog = false }
+        )
+    }
+}
+
+/** Preview host for [ProfileScreen]; profile values never come from Firestore or a remote avatar. */
+@Preview(name = "ProfileScreen · traveler", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+internal fun ProfileScreenPreview() {
+    WanderTrackTheme {
+        ProfileScreenContent(
+            profile = PreviewData.profile,
+            onBack = {},
+            onEditProfile = {},
+            onLogout = {},
+            onDeleteAccountClick = {},
+        )
+    }
+}
+
+@Preview(name = "ProfileScreen · new traveler", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun ProfileScreenEmptyPreview() {
+    WanderTrackTheme {
+        ProfileScreenContent(
+            profile = com.carlosjimz87.wandertrack.ui.screens.profile.state.ProfileScreenUiState(username = "New traveler"),
+            onBack = {},
+            onEditProfile = {},
+            onLogout = {},
+            onDeleteAccountClick = {},
         )
     }
 }
