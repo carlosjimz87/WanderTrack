@@ -3,26 +3,30 @@ package com.carlosjimz87.wandertrack.ui.screens.auth
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,16 +41,17 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.common.SetBottomBarColor
@@ -82,7 +87,7 @@ private fun AuthScreenContent(
     onSignInClick: () -> Unit
 ) {
     val atlasColors = LocalAtlasColors.current
-    // The light sea tone equals the canvas in dark mode, so the band falls back to land there.
+    // In the dark palette mapSea equals canvas, so use mapLand to keep the band visible.
     val bandColor = if (atlasColors.canvas.luminance() > 0.5f) atlasColors.mapSea else atlasColors.mapLand
     val gridColor = atlasColors.textPrimary.copy(alpha = 0.07f)
 
@@ -92,80 +97,92 @@ private fun AuthScreenContent(
             .background(atlasColors.canvas)
             .drawBehind { drawMapBand(bandColor, gridColor, atlasColors.canvas) }
     ) {
-        BrandPill(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .statusBarsPadding()
-                .padding(start = 24.dp, top = 12.dp)
-        )
+        // Pill pinned to the top and copy to the bottom; scrolls instead of overlapping when a
+        // large font scale or a short screen makes them meet.
+        BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
+            Column(
+                verticalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 12.dp)
+            ) {
+                BrandPill()
+                Spacer(Modifier.height(24.dp))
+                AuthCopyAndActions(onGetStartedClick = onGetStartedClick, onSignInClick = onSignInClick)
+            }
+        }
+    }
+}
 
-        Column(
+@Composable
+private fun AuthCopyAndActions(
+    onGetStartedClick: () -> Unit,
+    onSignInClick: () -> Unit
+) {
+    val atlasColors = LocalAtlasColors.current
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = buildAnnotatedString {
+                append(stringResource(R.string.welcome_headline_start))
+                append(" ")
+                withStyle(SpanStyle(color = atlasColors.travelVisited, fontStyle = FontStyle.Italic)) {
+                    append(stringResource(R.string.welcome_headline_end))
+                }
+            },
+            style = TextStyle(
+                fontFamily = InstrumentSerif,
+                fontSize = 45.sp,
+                lineHeight = 46.sp
+            ),
+            color = atlasColors.textPrimary
+        )
+        Text(
+            text = stringResource(R.string.welcome_description),
+            style = TextStyle(
+                fontFamily = Inter,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                letterSpacing = (-0.1).sp
+            ),
+            color = atlasColors.textSecondary,
+            modifier = Modifier.padding(top = 10.dp, bottom = 26.dp)
+        )
+        Button(
+            onClick = onGetStartedClick,
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = atlasColors.actionPrimary,
+                contentColor = atlasColors.onActionPrimary
+            ),
+            elevation = null,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, bottom = 12.dp)
+                .heightIn(min = 56.dp)
         ) {
             Text(
-                text = buildAnnotatedString {
-                    append(stringResource(R.string.welcome_headline_start))
-                    append(" ")
-                    withStyle(SpanStyle(color = atlasColors.travelVisited, fontStyle = FontStyle.Italic)) {
-                        append(stringResource(R.string.welcome_headline_end))
-                    }
-                },
+                text = stringResource(R.string.get_started),
+                style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        TextButton(
+            onClick = onSignInClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            OffsetUnderlinedText(
+                text = stringResource(R.string.sign_in_prompt),
                 style = TextStyle(
-                    fontFamily = InstrumentSerif,
-                    fontSize = 45.sp,
-                    lineHeight = 46.sp
+                    fontFamily = Inter,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.2.sp,
+                    textAlign = TextAlign.Center
                 ),
                 color = atlasColors.textPrimary
             )
-            Text(
-                text = stringResource(R.string.welcome_description),
-                style = TextStyle(
-                    fontFamily = Inter,
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    letterSpacing = (-0.01).em
-                ),
-                color = atlasColors.textSecondary,
-                modifier = Modifier.padding(top = 10.dp, bottom = 26.dp)
-            )
-            Button(
-                onClick = onGetStartedClick,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = atlasColors.actionPrimary,
-                    contentColor = atlasColors.onActionPrimary
-                ),
-                elevation = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.get_started),
-                    style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            TextButton(
-                onClick = onSignInClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-            ) {
-                OffsetUnderlinedText(
-                    text = stringResource(R.string.sign_in_prompt),
-                    style = TextStyle(
-                        fontFamily = Inter,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.2.sp
-                    ),
-                    color = atlasColors.textPrimary
-                )
-            }
         }
     }
 }
@@ -173,16 +190,23 @@ private fun AuthScreenContent(
 /** Underline drawn below the descenders, like CSS `text-underline-offset`. */
 @Composable
 private fun OffsetUnderlinedText(text: String, style: TextStyle, color: Color) {
-    var baseline by remember { mutableFloatStateOf(0f) }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         text = text,
         style = style,
         color = color,
-        onTextLayout = { baseline = it.firstBaseline },
+        onTextLayout = { layout = it },
         modifier = Modifier.drawBehind {
-            if (baseline > 0f) {
-                val y = baseline + 4.dp.toPx()
-                drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+            layout?.let { textLayout ->
+                for (line in 0 until textLayout.lineCount) {
+                    val y = textLayout.getLineBaseline(line) + 4.dp.toPx() * fontScale
+                    drawLine(
+                        color,
+                        Offset(textLayout.getLineLeft(line), y),
+                        Offset(textLayout.getLineRight(line), y),
+                        1.dp.toPx()
+                    )
+                }
             }
         }
     )
@@ -283,6 +307,14 @@ private fun AuthScreenPreviewLight() {
 @Composable
 private fun AuthScreenPreviewDark() {
     WanderTrackTheme(darkTheme = true) {
+        AuthScreen(onGetStartedClick = {}, onSignInClick = {})
+    }
+}
+
+@Preview(name = "Atlas welcome · large text", widthDp = 320, heightDp = 480, fontScale = 2f)
+@Composable
+private fun AuthScreenPreviewLargeText() {
+    WanderTrackTheme(darkTheme = false) {
         AuthScreen(onGetStartedClick = {}, onSignInClick = {})
     }
 }
