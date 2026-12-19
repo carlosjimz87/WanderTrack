@@ -15,16 +15,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.BuildConfig
-import androidx.compose.ui.graphics.Color
-import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.common.Constants.MAX_ZOOM_LEVEL
 import com.carlosjimz87.wandertrack.common.Constants.MIN_ZOOM_LEVEL
+import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
 import com.carlosjimz87.wandertrack.domain.models.map.PolygonData
 import com.carlosjimz87.wandertrack.managers.StylesManager
+import com.carlosjimz87.wandertrack.ui.preview.PreviewData
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
@@ -32,6 +36,7 @@ import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Polygon
+import com.google.maps.android.compose.rememberCameraPositionState
 import org.koin.compose.getKoin
 
 @Composable
@@ -47,7 +52,9 @@ fun MapCanvas(
     sheetPeekHeight: Dp = 0.dp,
 ) {
     val atlasColors = LocalAtlasColors.current
-    if (BuildConfig.OFFLINE_MAP) {
+    // Android Studio cannot initialize Google Maps or Koin; show the same local atlas
+    // as the screenshots variant, using the geometry supplied by the preview host.
+    if (BuildConfig.OFFLINE_MAP || LocalInspectionMode.current) {
         OfflineMapCanvas(
             visitedCountryCodes = visitedCountryCodes,
             countryBorders = countryBorders,
@@ -149,5 +156,21 @@ fun MapCanvas(
                 zIndex = 2f
             )
         }
+    }
+}
+
+@Preview(name = "MapCanvas · local geometry", widthDp = 390, heightDp = 600, showBackground = true)
+@Composable
+private fun MapCanvasPreview() {
+    WanderTrackTheme {
+        MapCanvas(
+            visitedCountryCodes = PreviewData.map.visitedCountryCodes,
+            countryBorders = PreviewData.borders,
+            cameraPositionState = rememberCameraPositionState(),
+            onMapClick = {},
+            onUserMove = {},
+            isSameCountrySelected = { false },
+            selectedCountryCode = "FR",
+        )
     }
 }

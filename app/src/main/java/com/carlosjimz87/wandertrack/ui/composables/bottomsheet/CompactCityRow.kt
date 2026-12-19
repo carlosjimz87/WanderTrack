@@ -12,8 +12,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.ui.preview.PreviewData
 import com.carlosjimz87.wandertrack.ui.screens.map.model.CityRowUiModel
 
 @Composable
@@ -43,5 +46,13 @@ fun CompactCityRow(previewCities: List<CityRowUiModel>) {
                 }
             }
         }
+    }
+}
+
+@Preview(name = "CompactCityRow", showBackground = true, widthDp = 360)
+@Composable
+private fun CompactCityRowPreview() {
+    WanderTrackTheme {
+        CompactCityRow(previewCities = PreviewData.cities.filter { it.visited })
     }
 }

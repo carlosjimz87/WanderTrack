@@ -9,8 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @Composable
 fun StatItem(value: String, label: String, modifier: Modifier = Modifier) {
@@ -33,5 +35,13 @@ fun StatItem(value: String, label: String, modifier: Modifier = Modifier) {
                 color = atlasColors.textSecondary
             )
         }
+    }
+}
+
+@Preview(name = "StatItem", showBackground = true, widthDp = 360)
+@Composable
+private fun StatItemPreview() {
+    WanderTrackTheme {
+        StatItem(value = "13", label = "Countries visited")
     }
 }

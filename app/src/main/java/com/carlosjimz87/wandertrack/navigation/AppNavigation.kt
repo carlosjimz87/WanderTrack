@@ -17,6 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.domain.models.Screens
 import com.carlosjimz87.wandertrack.ui.screens.auth.AuthScreen
 import com.carlosjimz87.wandertrack.ui.screens.auth.LoginScreen
@@ -162,6 +164,27 @@ fun AppNavigation(
                     Logger.d("NavLog -> Back from Profile to $target")
                     controller.replace(target)
                 }
+            )
+        }
+    }
+}
+
+/**
+ * Preview host for [AppNavigation]'s signed-out destination. The live route owns session
+ * collection and redirection; this host exercises its navigation controller and AuthScreen
+ * without initializing an AuthViewModel. Other destinations have their own screen previews.
+ */
+@Preview(name = "AppNavigation · signed out", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun AppNavigationPreview() {
+    val controller = rememberMyNavController(initial = Screens.Auth)
+    WanderTrackTheme {
+        when (controller.current) {
+            Screens.Login -> com.carlosjimz87.wandertrack.ui.screens.auth.LoginScreenPreview()
+            Screens.SignUp -> com.carlosjimz87.wandertrack.ui.screens.auth.SignUpScreenPreview()
+            else -> AuthScreen(
+                onGetStartedClick = { controller.navigate(Screens.SignUp) },
+                onSignInClick = { controller.navigate(Screens.Login) },
             )
         }
     }

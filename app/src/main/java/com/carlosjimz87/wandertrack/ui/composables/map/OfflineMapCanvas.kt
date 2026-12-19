@@ -1,64 +1,68 @@
 package com.carlosjimz87.wandertrack.ui.composables.map
 
 import android.content.Context
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.animate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Dp
-import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.common.Constants
+import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
+import com.carlosjimz87.wandertrack.ui.preview.PreviewData
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.abs
 
 /** Deterministic, network-free political atlas used by the screenshots build variant. */
 @Composable
@@ -72,8 +76,10 @@ fun OfflineMapCanvas(
     zoomControlsBottomPadding: Dp = 0.dp,
 ) {
     val context = LocalContext.current
-    val landRings by produceState<List<List<Offset>>>(initialValue = emptyList(), context) {
-        value = withContext(Dispatchers.IO) { readLandRings(context) }
+    val isPreview = LocalInspectionMode.current
+    val landRings by produceState<List<List<Offset>>>(initialValue = emptyList(), context, isPreview) {
+        // Preview hosts supply local country polygons; offline_land exists only in screenshots.
+        if (!isPreview) value = withContext(Dispatchers.IO) { readLandRings(context) }
     }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var zoom by remember { mutableStateOf(1f) }
@@ -330,4 +336,19 @@ private fun MutableList<List<Offset>>.addPolygon(coordinates: JSONArray) {
         }
     }
     if (points.size >= 3) add(points)
+}
+
+/** Also hosts the private ZoomButton in both zoom directions. */
+@Preview(name = "OfflineMapCanvas · visited and selected", widthDp = 390, heightDp = 600, showBackground = true)
+@Composable
+private fun OfflineMapCanvasPreview() {
+    WanderTrackTheme {
+        OfflineMapCanvas(
+            visitedCountryCodes = PreviewData.map.visitedCountryCodes,
+            countryBorders = PreviewData.borders,
+            onMapClick = {},
+            onUserMove = {},
+            selectedCountryCode = "FR",
+        )
+    }
 }

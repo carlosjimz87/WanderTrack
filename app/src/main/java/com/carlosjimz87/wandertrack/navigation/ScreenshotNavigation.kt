@@ -11,10 +11,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlosjimz87.wandertrack.domain.models.profile.ProfileData
 import com.carlosjimz87.wandertrack.domain.repo.FirestoreRepository
 import com.carlosjimz87.wandertrack.ui.composables.profile.ProfileScreenContent
+import com.carlosjimz87.wandertrack.ui.preview.PreviewData
 import com.carlosjimz87.wandertrack.ui.screens.map.MapScreen
+import com.carlosjimz87.wandertrack.ui.screens.map.MapScreenPreview
 import com.carlosjimz87.wandertrack.ui.screens.profile.state.toScreenUiState
 import org.koin.compose.koinInject
 
@@ -45,4 +48,11 @@ fun ScreenshotNavigation() {
     } else {
         MapScreen(userId = "screenshot-user", onProfileClick = { showProfile = true })
     }
+}
+
+/** Preview host for [ScreenshotNavigation]'s initial route, independent of screenshot DI. */
+@Preview(name = "ScreenshotNavigation · local map", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun ScreenshotNavigationPreview() {
+    MapScreenPreview(PreviewData.map)
 }

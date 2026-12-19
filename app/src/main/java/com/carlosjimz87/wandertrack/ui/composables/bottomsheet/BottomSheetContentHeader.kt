@@ -20,7 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @Composable
 fun BottomSheetContentHeader(
@@ -65,5 +67,19 @@ fun BottomSheetContentHeader(
             Spacer(modifier = Modifier.width(8.dp))
             Text(buttonText, color = Color.White)
         }
+    }
+}
+
+@Preview(name = "BottomSheetContentHeader", showBackground = true, widthDp = 420)
+@Composable
+private fun BottomSheetContentHeaderPreview() {
+    WanderTrackTheme {
+        BottomSheetContentHeader(
+            countryName = "France",
+            countryCode = "FR",
+            onToggleVisited = {},
+            buttonColor = MaterialTheme.colorScheme.tertiary,
+            buttonText = "Visited",
+        )
     }
 }
