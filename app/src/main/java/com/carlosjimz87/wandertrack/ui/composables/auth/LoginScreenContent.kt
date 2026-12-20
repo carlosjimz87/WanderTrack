@@ -62,7 +62,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -222,11 +224,14 @@ fun LoginScreenContent(
                     )
                 }
 
+                // The field itself carries the accessible name; exposing the visual label too
+                // duplicates it for TalkBack and makes text lookups land on the non-editable label.
                 Text(
                     text = emailLabel,
                     style = LoginLabelStyle,
                     color = atlasColors.textPrimary,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clearAndSetSemantics {}
                 )
                 LoginTextField(
                     value = emailSanitized,
@@ -244,6 +249,7 @@ fun LoginScreenContent(
                         onNext = { passwordFocusRequester.requestFocus() }
                     ),
                     isError = email.isNotBlank() && !isEmailValid,
+                    errorMessage = stringResource(R.string.invalid_email),
                     enabled = !isLoading,
                     placeholder = stringResource(R.string.login_email_placeholder)
                 )
@@ -262,7 +268,8 @@ fun LoginScreenContent(
                         text = passwordLabel,
                         style = LoginLabelStyle,
                         color = atlasColors.textPrimary,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clearAndSetSemantics {}
                     )
                     // The visual label stays on the 16 dp baseline; the touch target remains 48 dp.
                     TextButton(
@@ -319,6 +326,7 @@ fun LoginScreenContent(
                         }
                     },
                     isError = attemptedSignIn && password.isBlank(),
+                    errorMessage = stringResource(R.string.please_enter_your_password),
                     enabled = !isLoading,
                     placeholder = stringResource(R.string.login_password_placeholder)
                 )
@@ -403,6 +411,7 @@ private fun LoginTextField(
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
     isError: Boolean,
+    errorMessage: String,
     enabled: Boolean,
     placeholder: String,
     visualTransformation: VisualTransformation = VisualTransformation.None,
@@ -421,7 +430,11 @@ private fun LoginTextField(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
+            // Error semantics mirror OutlinedTextField so the error is announced.
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .then(if (isError) Modifier.semantics { error(errorMessage) } else Modifier),
             enabled = enabled,
             textStyle = LoginFieldStyle.copy(color = textColor),
             cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),

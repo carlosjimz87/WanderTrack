@@ -56,4 +56,12 @@ android preview render '?app@devDebug' \
   -- -Pkotlin.compiler.execution.strategy=in-process
 ```
 
-La aprobación final se apoya además en `android-regression.yml` / `Unit tests (DevDebug)` y la revisión automática sobre el mismo SHA. Los enlaces y su resultado se registran en la PR y en el cierre de la tarea. No se verifica Google con un proveedor real ni se modifica el estado de ningún AVD local. La PR queda pendiente de decisión del propietario.
+La aprobación final se apoya además en `android-regression.yml` / `Unit tests (DevDebug)` y la revisión automática sobre el mismo SHA. Los enlaces y su resultado se registran en la PR y en el cierre de la tarea. No se verifica Google con un proveedor real. La PR queda pendiente de decisión del propietario.
+
+## Corrección E2E (Maestro `auth-validation`)
+
+**Causa.** En la PR, `tapOn: "Email"` pulsaba la etiqueta visible «Email» (TextView no editable) en lugar del campo: con `BasicTextField` el nombre accesible del campo queda en un nodo hijo no clicable, y Maestro elegía la etiqueta. El texto no llegaba al campo y `hideKeyboard` (sin teclado abierto) volvía a Bienvenida. En `main`, el `EditText` clicable exponía «Email» y Maestro lo prefería.
+
+**Corrección.** Las etiquetas visibles «Email» y «Password» se excluyen de la semántica (`clearAndSetSemantics {}`); el campo sigue anunciándose con ese nombre, sin duplicado en TalkBack. `LoginTextField` añade además la semántica de error que `OutlinedTextField` aplicaba por defecto. El aspecto visual no cambia.
+
+**Verificación local** (APK `ciDebug` instalada en el emulador ya en marcha; no se arrancó ni creó ningún AVD): Maestro pulsa ahora el campo, escribe y muestra «Invalid email» en tema claro y oscuro, y ENTER pasa el foco de Email a Password como en `map-login`. El paso `hideKeyboard` no es reproducible en ese emulador (tiene teclado físico y Maestro envía «Atrás»): con el código de `main` falla igual. La validación de ese paso queda en la CI de la PR.
