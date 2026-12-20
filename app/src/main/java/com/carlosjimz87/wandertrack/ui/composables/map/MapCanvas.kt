@@ -3,7 +3,9 @@ package com.carlosjimz87.wandertrack.ui.composables.map
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,9 +13,11 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -29,6 +33,7 @@ import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
 import com.carlosjimz87.wandertrack.domain.models.map.PolygonData
 import com.carlosjimz87.wandertrack.managers.StylesManager
 import com.carlosjimz87.wandertrack.ui.preview.PreviewData
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
@@ -37,6 +42,7 @@ import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Polygon
 import com.google.maps.android.compose.rememberCameraPositionState
+import kotlinx.coroutines.launch
 import org.koin.compose.getKoin
 
 @Composable
@@ -113,49 +119,64 @@ fun MapCanvas(
             }
     }
 
-    GoogleMap(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        properties = MapProperties(
-            mapStyleOptions = mapStyle,
-            isBuildingEnabled = false,
-            mapType = MapType.NORMAL,
-            isMyLocationEnabled = false,
-            minZoomPreference = MIN_ZOOM_LEVEL,
-            maxZoomPreference = MAX_ZOOM_LEVEL
-        ),
-        cameraPositionState = cameraPositionState,
-        uiSettings = MapUiSettings(
-            zoomControlsEnabled = true,
-            mapToolbarEnabled = false
-        ),
-        onMapClick = { latLng ->
-            // Pequeña optimización: evita recalcular si ya está seleccionado el mismo país
-            if (isSameCountrySelected(latLng)) return@GoogleMap
-            onMapClick(latLng)
-        }
-    ) {
-        // Países visitados
-        visitedPolygons.forEach { polygon ->
-            Polygon(
-                points = polygon,
-                fillColor = atlasColors.mapVisited.copy(alpha = 0.5f),
-                strokeColor = atlasColors.mapVisited,
-                strokeWidth = 4f
-            )
+    val scope = rememberCoroutineScope()
+    Box(Modifier.fillMaxSize()) {
+        GoogleMap(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(atlasColors.mapSea),
+            // Keeps the Google attribution and camera centre above the sheet covering the map.
+            contentPadding = PaddingValues(bottom = sheetPeekHeight),
+            properties = MapProperties(
+                mapStyleOptions = mapStyle,
+                isBuildingEnabled = false,
+                mapType = MapType.NORMAL,
+                isMyLocationEnabled = false,
+                minZoomPreference = MIN_ZOOM_LEVEL,
+                maxZoomPreference = MAX_ZOOM_LEVEL
+            ),
+            cameraPositionState = cameraPositionState,
+            uiSettings = MapUiSettings(
+                // Replaced by the shared MapZoomControls overlay below.
+                zoomControlsEnabled = false,
+                mapToolbarEnabled = false
+            ),
+            onMapClick = { latLng ->
+                // Pequeña optimización: evita recalcular si ya está seleccionado el mismo país
+                if (isSameCountrySelected(latLng)) return@GoogleMap
+                onMapClick(latLng)
+            }
+        ) {
+            // Países visitados
+            visitedPolygons.forEach { polygon ->
+                Polygon(
+                    points = polygon,
+                    fillColor = atlasColors.mapVisited.copy(alpha = 0.85f),
+                    strokeColor = atlasColors.mapVisited,
+                    strokeWidth = 4f
+                )
+            }
+
+            // País seleccionado (por encima)
+            selectedPolygons.forEach { polygon ->
+                Polygon(
+                    points = polygon,
+                    fillColor = Color.Transparent,
+                    strokeColor = atlasColors.focusRing,
+                    strokeWidth = 4f,
+                    zIndex = 2f
+                )
+            }
         }
 
-        // País seleccionado (por encima)
-        selectedPolygons.forEach { polygon ->
-            Polygon(
-                points = polygon,
-                fillColor = Color.Transparent,
-                strokeColor = atlasColors.focusRing,
-                strokeWidth = 4f,
-                zIndex = 2f
-            )
-        }
+        MapZoomControls(
+            onZoomIn = { scope.launch { cameraPositionState.animate(CameraUpdateFactory.zoomIn()) } },
+            onZoomOut = { scope.launch { cameraPositionState.animate(CameraUpdateFactory.zoomOut()) } },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .zoomControlsInset(sheetPeekHeight)
+                .padding(end = 16.dp)
+        )
     }
 }
 

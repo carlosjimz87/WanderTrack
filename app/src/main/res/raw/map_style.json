@@ -1,8 +1,8 @@
 [
-  { "featureType": "administrative.country", "elementType": "geometry.stroke", "stylers": [ { "color": "#A6D8D2" } ] },
+  { "featureType": "administrative.country", "elementType": "geometry.stroke", "stylers": [ { "color": "#FFFDF9" } ] },
   { "featureType": "administrative.province", "elementType": "geometry", "stylers": [ { "visibility": "off" } ] },
-  { "featureType": "landscape", "elementType": "geometry", "stylers": [ { "color": "#FEFAF5" } ] },
-  { "featureType": "water", "elementType": "geometry", "stylers": [ { "color": "#A6D8D2" } ] },
+  { "featureType": "landscape", "elementType": "geometry", "stylers": [ { "color": "#EAE5DA" } ] },
+  { "featureType": "water", "elementType": "geometry", "stylers": [ { "color": "#D3DEE0" } ] },
   { "featureType": "all", "elementType": "labels.icon", "stylers": [ { "visibility": "off" } ] },
   { "featureType": "road", "elementType": "all", "stylers": [ { "visibility": "off" } ] },
   { "featureType": "all", "elementType": "labels.text", "stylers": [ { "visibility": "off" } ] }

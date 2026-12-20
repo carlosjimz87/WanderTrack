@@ -2,6 +2,7 @@ package com.carlosjimz87.wandertrack.ui.screens.map.state
 
 import com.carlosjimz87.wandertrack.domain.models.map.City
 import com.carlosjimz87.wandertrack.domain.models.map.Country
+import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasSummaryUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -48,5 +49,37 @@ class MapScreenUiStateTest {
         assertEquals(listOf(true, false), result.selectedCountry?.cities?.map { it.visited })
         assertEquals(1, result.visitedCitiesCount)
         assertEquals(CountrySheetUiModel::class.java, result.selectedCountry!!::class.java)
+    }
+
+    @Test
+    fun `summarises visited countries, cities, distinct continents and world share for the atlas sheet`() {
+        val catalog = listOf(
+            Country("FR", "France", "Europe"),
+            Country("ES", "Spain", "Europe"),
+            Country("MA", "Morocco", "Africa"),
+            Country("XX", "Unknown", ""),
+            Country("JP", "Japan", "Asia"),
+            Country("BR", "Brazil", "South America"),
+            Country("CA", "Canada", "North America"),
+            Country("AU", "Australia", "Oceania"),
+        )
+
+        val result = MapUiState(
+            countries = catalog,
+            visitedCountryCodes = setOf("FR", "ES", "MA", "XX"),
+            visitedCities = mapOf("FR" to setOf("Paris", "Nice"), "MA" to setOf("Fez")),
+        ).toScreenUiState()
+
+        assertEquals(
+            AtlasSummaryUiModel(countries = 4, cities = 3, continents = 2, worldPercent = 50),
+            result.atlasSummary,
+        )
+    }
+
+    @Test
+    fun `atlas summary has no world share before the country catalog loads`() {
+        val result = MapUiState(visitedCountryCodes = setOf("FR")).toScreenUiState()
+
+        assertEquals(AtlasSummaryUiModel(countries = 1), result.atlasSummary)
     }
 }

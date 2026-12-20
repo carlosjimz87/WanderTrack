@@ -26,7 +26,7 @@ composable, or the check fails.
   initialized.
 - `MapCanvas` falls back to the existing offline canvas when `LocalInspectionMode`
   is true, because layoutlib cannot run Google Maps. Preview geometry is deliberately
-  coarse. `MapScreenPreview` covers overview, selected country, loading, error and
+  coarse. `MapScreenPreview` (360×800 dp) covers the atlas overview, selected country, loading, error and
   empty states in light and dark.
 - `SetBottomBarColor` returns early in inspection mode (layoutlib has no Activity
   window). `DetectUserMapMovement` has no UI; its host shows the callback result.
