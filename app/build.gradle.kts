@@ -26,7 +26,8 @@ val googleMapsKey = secretsProperties.getProperty("GOOGLE_MAPS_KEY", "")
 
 android {
     namespace = "com.carlosjimz87.wandertrack"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
 
     signingConfigs {
         if (hasReleaseSigning) {
@@ -40,7 +41,7 @@ android {
     }
     defaultConfig {
         applicationId = "com.carlosjimz87.wandertrack"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "2.0"
@@ -109,11 +110,13 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "11"
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
     }
     buildFeatures {
         compose = true
@@ -170,13 +173,12 @@ dependencies {
     implementation(platform(libs.firebase.bom))
 
     // Firebase modules
-    implementation(libs.firebase.auth.ktx)
-    implementation(libs.firebase.firestore.ktx)
-    implementation(libs.firebase.storage.ktx)
-    implementation(libs.firebase.config.ktx)
-    implementation(libs.firebase.inappmessaging.ktx)
-    implementation(libs.firebase.ml.modeldownloader.ktx)
-    implementation(libs.firebase.crashlytics.ktx)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.storage)
+    implementation(libs.firebase.config)
+    implementation(libs.firebase.inappmessaging)
+    implementation(libs.firebase.crashlytics)
 
     // Google Services
     implementation(libs.maps.compose)
@@ -203,7 +205,14 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.mockk)
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("androidx.concurrent:concurrent-futures:1.2.0")
+    }
 }
