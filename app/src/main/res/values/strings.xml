@@ -43,6 +43,12 @@
     <string name="sign_in_prompt">I already have an account</string>
     <string name="sign_up">Create account</string>
     <string name="already_have_account">Already have an account? Sign in</string>
+    <string name="already_have_account_prompt">Already have an account?</string>
+    <string name="sign_in_link">Sign in</string>
+    <string name="password_requirement_length">8+ characters</string>
+    <string name="password_requirement_number">One number</string>
+    <string name="password_requirement_met">Met</string>
+    <string name="password_requirement_not_met">Not met</string>
     <string name="google_sign_failed">Google Sign-In init failed</string>
     <string name="sign_in_account">Sign in into your account</string>
     <string name="profile">Profile</string>

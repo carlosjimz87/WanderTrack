@@ -75,7 +75,12 @@ fun SignUpScreen(
         confirmPassword = confirmPassword,
         isLoading = uiState.isLoading,
         onEmailChange = { email = it },
-        onPasswordChange = { password = it },
+        // The design has no confirmation field: mirror the password so the match check below
+        // always passes. Removing it for real is in docs/todo-signup-followups.md.
+        onPasswordChange = {
+            password = it
+            confirmPassword = it
+        },
         onConfirmPasswordChange = { confirmPassword = it },
         onGetStartedClick = {
             if (password != confirmPassword) {
