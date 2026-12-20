@@ -1,0 +1,237 @@
+{
+  "reference_px": [
+    309,
+    682
+  ],
+  "target_dp": [
+    360,
+    795
+  ],
+  "reference_scale": 1.1650485436893203,
+  "render_px": [
+    990,
+    2186
+  ],
+  "render_px_per_dp": 2.75,
+  "alignment": "Full frame, no translation; preview reserves 24 dp top and bottom for system bars.",
+  "reference_bounds_dp": {
+    "GoogleButton": [
+      24.47,
+      205.05,
+      334.37,
+      257.48
+    ],
+    "Email field": [
+      24.47,
+      323.88,
+      334.37,
+      376.31
+    ],
+    "Password field": [
+      24.47,
+      413.59,
+      334.37,
+      464.85
+    ],
+    "Sign in button": [
+      24.47,
+      674.56,
+      334.37,
+      730.49
+    ]
+  },
+  "render_bounds": [
+    {
+      "name": "Text",
+      "text": "Welcome back",
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 101.09,
+        "right": 224.0,
+        "bottom": 155.64,
+        "width": 200.0,
+        "height": 54.55
+      }
+    },
+    {
+      "name": "Text",
+      "text": "Your map is right where you left it.",
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 167.64,
+        "right": 256.0,
+        "bottom": 185.82,
+        "width": 232.0,
+        "height": 18.18
+      }
+    },
+    {
+      "name": "GoogleButton",
+      "text": null,
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 204.73,
+        "right": 336.0,
+        "bottom": 256.73,
+        "width": 312.0,
+        "height": 52.0
+      }
+    },
+    {
+      "name": "Button",
+      "text": null,
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 204.73,
+        "right": 336.0,
+        "bottom": 256.73,
+        "width": 312.0,
+        "height": 52.0
+      }
+    },
+    {
+      "name": "Text",
+      "text": "Continue with Google",
+      "bounds_dp": {
+        "left": 120.0,
+        "top": 221.82,
+        "right": 274.55,
+        "bottom": 240.0,
+        "width": 154.55,
+        "height": 18.18
+      }
+    },
+    {
+      "name": "Text",
+      "text": "OR WITH EMAIL",
+      "bounds_dp": {
+        "left": 136.0,
+        "top": 272.73,
+        "right": 224.0,
+        "bottom": 285.82,
+        "width": 88.0,
+        "height": 13.09
+      }
+    },
+    {
+      "name": "Text",
+      "text": "Email",
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 302.91,
+        "right": 56.73,
+        "bottom": 318.91,
+        "width": 32.73,
+        "height": 16.0
+      }
+    },
+    {
+      "name": "LoginTextField",
+      "text": null,
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 325.09,
+        "right": 336.0,
+        "bottom": 377.09,
+        "width": 312.0,
+        "height": 52.0
+      }
+    },
+    {
+      "name": "Text",
+      "text": "Password",
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 392.0,
+        "right": 84.0,
+        "bottom": 408.0,
+        "width": 60.0,
+        "height": 16.0
+      }
+    },
+    {
+      "name": "Button",
+      "text": null,
+      "bounds_dp": {
+        "left": 280.0,
+        "top": 392.0,
+        "right": 338.18,
+        "bottom": 408.0,
+        "width": 58.18,
+        "height": 16.0
+      }
+    },
+    {
+      "name": "Text",
+      "text": "Forgot?",
+      "bounds_dp": {
+        "left": 286.18,
+        "top": 392.73,
+        "right": 332.0,
+        "bottom": 407.64,
+        "width": 45.82,
+        "height": 14.91
+      }
+    },
+    {
+      "name": "LoginTextField",
+      "text": null,
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 414.18,
+        "right": 336.0,
+        "bottom": 466.18,
+        "width": 312.0,
+        "height": 52.0
+      }
+    },
+    {
+      "name": "Text",
+      "text": "Enter your password",
+      "bounds_dp": {
+        "left": 41.45,
+        "top": 431.27,
+        "right": 184.36,
+        "bottom": 449.45,
+        "width": 142.91,
+        "height": 18.18
+      }
+    },
+    {
+      "name": "Button",
+      "text": null,
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 674.18,
+        "right": 336.0,
+        "bottom": 730.18,
+        "width": 312.0,
+        "height": 56.0
+      }
+    },
+    {
+      "name": "Text",
+      "text": "Sign in",
+      "bounds_dp": {
+        "left": 155.64,
+        "top": 693.09,
+        "right": 204.36,
+        "bottom": 711.27,
+        "width": 48.73,
+        "height": 18.18
+      }
+    },
+    {
+      "name": "Text",
+      "text": "New here? Create an account",
+      "bounds_dp": {
+        "left": 24.0,
+        "top": 738.18,
+        "right": 336.0,
+        "bottom": 754.91,
+        "width": 312.0,
+        "height": 16.73
+      }
+    }
+  ]
+}
