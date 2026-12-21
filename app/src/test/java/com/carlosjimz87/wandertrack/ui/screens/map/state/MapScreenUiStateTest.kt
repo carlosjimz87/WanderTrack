@@ -40,6 +40,7 @@ class MapScreenUiStateTest {
         val result = MapUiState(
             visitedCountryCodes = setOf("FR"),
             selectedCountry = selectedCountry,
+            visitedCities = mapOf("FR" to setOf("Paris")),
         ).toScreenUiState()
 
         assertEquals("FR", result.selectedCountry?.code)
@@ -48,7 +49,27 @@ class MapScreenUiStateTest {
         assertEquals(listOf("Paris", "Lyon"), result.selectedCountry?.cities?.map { it.name })
         assertEquals(listOf(true, false), result.selectedCountry?.cities?.map { it.visited })
         assertEquals(1, result.visitedCitiesCount)
+        assertEquals(48.8566, result.selectedCountry!!.cities.first().latitude!!, 0.00001)
+        assertEquals(2.3522, result.selectedCountry!!.cities.first().longitude!!, 0.00001)
         assertEquals(CountrySheetUiModel::class.java, result.selectedCountry!!::class.java)
+    }
+
+    @Test
+    fun `visit sets override stale selection and catalog flags after toggles or reselection`() {
+        val country = Country("FR", "France", "Europe", visited = true,
+            cities = listOf(City("Paris", 48.8566, 2.3522, visited = true)))
+        val cleared = MapUiState(selectedCountry = country).toScreenUiState()
+        assertEquals(false, cleared.selectedCountry!!.visited)
+        assertEquals(false, cleared.selectedCountry!!.cities.single().visited)
+        assertEquals(0, cleared.visitedCitiesCount)
+
+        val marked = MapUiState(
+            selectedCountry = country.copy(visited = false, cities = country.cities.map { it.copy(visited = false) }),
+            visitedCountryCodes = setOf("FR"), visitedCities = mapOf("FR" to setOf("Paris")),
+        ).toScreenUiState()
+        assertEquals(true, marked.selectedCountry!!.visited)
+        assertEquals(true, marked.selectedCountry!!.cities.single().visited)
+        assertEquals(1, marked.visitedCitiesCount)
     }
 
     @Test

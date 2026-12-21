@@ -12,10 +12,10 @@ import com.google.android.gms.maps.model.LatLng
 /** Local, immutable examples used only by Preview hosts. No repositories or remote images. */
 internal object PreviewData {
     val cities = listOf(
-        CityRowUiModel("Paris", true),
-        CityRowUiModel("Lyon", false),
-        CityRowUiModel("Nice", true),
-        CityRowUiModel("Bordeaux", false),
+        CityRowUiModel("Paris", true, 48.8566, 2.3522),
+        CityRowUiModel("Lyon", false, 45.7640, 4.8357),
+        CityRowUiModel("Nice", true, 43.7102, 7.2620),
+        CityRowUiModel("Bordeaux", false, 44.8378, -0.5792),
     )
     val country = CountrySheetUiModel("FR", "France", true, cities)
 

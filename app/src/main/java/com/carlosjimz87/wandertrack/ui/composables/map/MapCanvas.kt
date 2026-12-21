@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -19,7 +20,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -30,18 +33,21 @@ import com.carlosjimz87.wandertrack.common.Constants.MIN_ZOOM_LEVEL
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
-import com.carlosjimz87.wandertrack.domain.models.map.PolygonData
 import com.carlosjimz87.wandertrack.managers.StylesManager
 import com.carlosjimz87.wandertrack.ui.preview.PreviewData
+import com.carlosjimz87.wandertrack.ui.screens.map.model.CityRowUiModel
 import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.Polygon
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberMarkerState
 import kotlinx.coroutines.launch
 import org.koin.compose.getKoin
 
@@ -56,6 +62,8 @@ fun MapCanvas(
     selectedCountryCode: String? = null,
     onMapLoaded: () -> Unit = {},
     sheetPeekHeight: Dp = 0.dp,
+    visitedCities: List<CityRowUiModel> = emptyList(),
+    showZoomControls: Boolean = true,
 ) {
     val atlasColors = LocalAtlasColors.current
     // Android Studio cannot initialize Google Maps or Koin; show the same local atlas
@@ -71,6 +79,8 @@ fun MapCanvas(
             selectedCountryCode = selectedCountryCode,
             onMapLoaded = onMapLoaded,
             zoomControlsBottomPadding = sheetPeekHeight,
+            visitedCities = visitedCities,
+            showZoomControls = showZoomControls,
         )
         return
     }
@@ -120,6 +130,7 @@ fun MapCanvas(
     }
 
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     Box(Modifier.fillMaxSize()) {
         GoogleMap(
             modifier = Modifier
@@ -141,6 +152,7 @@ fun MapCanvas(
                 zoomControlsEnabled = false,
                 mapToolbarEnabled = false
             ),
+            onMapLoaded = onMapLoaded,
             onMapClick = { latLng ->
                 // Pequeña optimización: evita recalcular si ya está seleccionado el mismo país
                 if (isSameCountrySelected(latLng)) return@GoogleMap
@@ -152,9 +164,26 @@ fun MapCanvas(
                 Polygon(
                     points = polygon,
                     fillColor = atlasColors.mapVisited.copy(alpha = 0.85f),
-                    strokeColor = atlasColors.mapVisited,
-                    strokeWidth = 4f
+                    strokeColor = Color.White,
+                    strokeWidth = with(density) { 0.75.dp.toPx() }
                 )
+            }
+
+            visitedCities.forEach { city ->
+                key(selectedCountryCode, city.name, city.latitude, city.longitude) {
+                    val bitmap = remember(city.name, density.density, density.fontScale, atlasColors) {
+                        cityMarkerBitmap(city.name, density.density, density.fontScale, atlasColors.textPrimary, atlasColors.surfaceRaised)
+                    }
+                    val icon = remember(bitmap) { BitmapDescriptorFactory.fromBitmap(bitmap) }
+                    Marker(
+                        state = rememberMarkerState(position = LatLng(requireNotNull(city.latitude), requireNotNull(city.longitude))),
+                        icon = icon,
+                        title = city.name,
+                        anchor = Offset(5f * density.density / bitmap.width, 0.5f),
+                        zIndex = 3f,
+                        onClick = { true },
+                    )
+                }
             }
 
             // País seleccionado (por encima)
@@ -162,14 +191,14 @@ fun MapCanvas(
                 Polygon(
                     points = polygon,
                     fillColor = Color.Transparent,
-                    strokeColor = atlasColors.focusRing,
-                    strokeWidth = 4f,
+                    strokeColor = Color.White,
+                    strokeWidth = with(density) { 1.dp.toPx() },
                     zIndex = 2f
                 )
             }
         }
 
-        MapZoomControls(
+        if (showZoomControls) MapZoomControls(
             onZoomIn = { scope.launch { cameraPositionState.animate(CameraUpdateFactory.zoomIn()) } },
             onZoomOut = { scope.launch { cameraPositionState.animate(CameraUpdateFactory.zoomOut()) } },
             modifier = Modifier

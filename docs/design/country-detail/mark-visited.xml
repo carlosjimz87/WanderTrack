@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Pixel_10_Pro" tests="1" failures="0" time="9.476" timestamp="2026-12-21T04:12:29">
+    <testcase id="mark-visited" name="mark-visited" classname="mark-visited" file=".maestro/screenshots/mark-visited.yaml" time="9.469" timestamp="2026-12-21T04:12:29" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

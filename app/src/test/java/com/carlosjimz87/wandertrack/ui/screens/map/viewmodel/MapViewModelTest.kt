@@ -11,6 +11,8 @@ import com.carlosjimz87.wandertrack.domain.usecase.GetCountriesUseCase
 import com.carlosjimz87.wandertrack.domain.usecase.GetCountryGeometriesUseCase
 import com.carlosjimz87.wandertrack.domain.usecase.UpdateCityVisitedUseCase
 import com.carlosjimz87.wandertrack.domain.usecase.UpdateCountryVisitedUseCase
+import com.carlosjimz87.wandertrack.ui.screens.map.state.toScreenUiState
+import com.carlosjimz87.wandertrack.ui.screens.map.model.visitedCityMarkers
 import com.carlosjimz87.wandertrack.utils.MainDispatcherRule
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -205,6 +207,45 @@ class MapViewModelTest {
             "FR" in st.visitedCountryCodes,
             "FR debe salir de visitados al no quedar ciudades",
         )
+    }
+
+    @Test
+    fun `selected rows markers and country control follow the existing callbacks including reselection`() = runTest {
+        coEvery { updateCityVisitedUseCase.execute(any(), any(), any(), any()) } just Runs
+        coEvery { updateCountryVisitedUseCase.execute(any(), any(), any()) } just Runs
+        viewModel.uiState.first { !it.isLoading }
+        val point = LatLng(48.8566, 2.3522)
+        every { mapRepository.getCountryCodeFromLatLng(point) } returns "FR"
+        viewModel.onMapClick(point).join()
+        assertFalse(viewModel.uiState.value.toScreenUiState().selectedCountry!!.visited)
+
+        viewModel.toggleCityVisited("FR", "Paris")
+        val marked = viewModel.uiState.value.toScreenUiState().selectedCountry!!
+        assertTrue(marked.visited)
+        assertTrue(marked.cities.single().visited)
+        assertEquals(listOf("Paris"), marked.visitedCityMarkers.map { it.name })
+        assertEquals(48.8566, marked.visitedCityMarkers.single().latitude!!, 0.00001)
+
+        viewModel.toggleCountryVisited("FR")
+        viewModel.onMapClick(point).join()
+        val cleared = viewModel.uiState.value.toScreenUiState().selectedCountry!!
+        assertFalse(cleared.visited)
+        assertFalse(cleared.cities.single().visited)
+        assertTrue(cleared.visitedCityMarkers.isEmpty())
+
+        viewModel.toggleCountryVisited("FR")
+        val countryOnly = viewModel.uiState.value.toScreenUiState().selectedCountry!!
+        assertTrue(countryOnly.visited)
+        assertTrue(countryOnly.visitedCityMarkers.isEmpty())
+        viewModel.toggleCityVisited("FR", "Paris")
+        viewModel.toggleCityVisited("FR", "Paris")
+        assertFalse(viewModel.uiState.value.toScreenUiState().selectedCountry!!.visited)
+        assertTrue(viewModel.uiState.value.toScreenUiState().selectedCountry!!.visitedCityMarkers.isEmpty())
+        advanceUntilIdle()
+        coVerify(exactly = 2) { updateCityVisitedUseCase.execute("testUser", "FR", "Paris", true) }
+        coVerify(exactly = 1) { updateCityVisitedUseCase.execute("testUser", "FR", "Paris", false) }
+        coVerify(exactly = 1) { updateCountryVisitedUseCase.execute("testUser", "FR", false) }
+        coVerify(exactly = 1) { updateCountryVisitedUseCase.execute("testUser", "FR", true) }
     }
 
     @Test

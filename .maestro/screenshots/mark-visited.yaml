@@ -10,8 +10,12 @@ appId: com.carlosjimz87.wandertrack
 - tapOn:
     point: "64%,47%"
 - extendedWaitUntil:
-    visible: "To Visit"
+    visible: "Been here"
     timeout: 30000
-- tapOn: "To Visit"
-- assertVisible: "Visited"
+- tapOn: "Been here"
+- assertVisible: "0 of 10 cities · Been here"
+- assertVisible: "Want to go"
 - takeScreenshot: wandertrack-country-visited
+- tapOn: "Been here"
+- assertVisible: "0 of 10 cities · Not yet"
+- assertVisible: "See 10 cities"

@@ -103,4 +103,17 @@
     <string name="map_atlas_hint">Tap a country to log it</string>
 
 
+    <string name="country_been_here">Been here</string>
+    <string name="country_want_to_go">Want to go</string>
+    <string name="country_not_yet">Not yet</string>
+    <string name="country_cities_summary">%1$d of %2$d cities · %3$s</string>
+    <string name="country_see_cities">See %1$d cities</string>
+    <string name="country_hide_cities">Hide cities</string>
+    <string name="country_filter_all">All %1$d</string>
+    <string name="country_filter_visited">Visited %1$d</string>
+    <string name="country_filter_not_yet">Not yet %1$d</string>
+    <string name="country_no_cities">No cities available</string>
+    <string name="country_no_matching_cities">No cities in this filter</string>
+    <string name="country_cities_expanded">Expanded</string>
+    <string name="country_cities_collapsed">Collapsed</string>
 </resources>

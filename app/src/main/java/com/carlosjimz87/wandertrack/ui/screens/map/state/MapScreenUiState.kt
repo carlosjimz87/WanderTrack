@@ -27,7 +27,16 @@ fun MapUiState.toScreenUiState() = MapScreenUiState(
     isLoading = isLoading,
     loadErrorMessage = loadErrorMessage,
     visitedCountryCodes = visitedCountryCodes,
-    selectedCountry = selectedCountry?.toSheetUiModel(),
+    // The visit sets are updated atomically by the existing callbacks. The catalog/selection
+    // can retain older flags after a country is cleared or a city auto-toggles its country.
+    selectedCountry = selectedCountry?.let { country ->
+        country.copy(
+            visited = country.code in visitedCountryCodes,
+            cities = country.cities.map { city ->
+                city.copy(visited = city.name in visitedCities[country.code].orEmpty())
+            },
+        ).toSheetUiModel()
+    },
     countryBorders = countryBorders,
     lastCameraPosition = lastCameraPosition,
     visitedUnionBounds = visitedUnionBounds,

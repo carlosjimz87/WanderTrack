@@ -20,6 +20,10 @@ private val PlexMono = FontFamily(Font(R.font.ibm_plex_mono_regular, FontWeight.
 
 /** Text styles of the map overview overlays: search field and atlas summary. */
 internal object MapTypography {
+    val countryTitle = TextStyle(fontFamily = InstrumentSerif, fontSize = 34.sp, lineHeight = 38.sp)
+    val countryAction = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp)
+    val city = TextStyle(fontFamily = Inter, fontSize = 16.sp, lineHeight = 22.sp)
+    val cityFilter = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp)
     val search = TextStyle(fontFamily = Inter, fontSize = 16.sp, lineHeight = 20.sp)
     val kicker = TextStyle(fontFamily = PlexMono, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 1.4.sp)
     val total = TextStyle(fontFamily = InstrumentSerif, fontSize = 60.sp, lineHeight = 60.sp)

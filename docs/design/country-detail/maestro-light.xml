@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Pixel_10_Pro" tests="5" failures="0" time="52.285" timestamp="2026-12-21T04:15:19">
+    <testcase id="city-visit" name="city-visit" classname="city-visit" file=".maestro/screenshots/city-visit.yaml" time="26.087" timestamp="2026-12-21T04:15:19" status="SUCCESS"/>
+    <testcase id="country-selection" name="country-selection" classname="country-selection" file=".maestro/screenshots/country-selection.yaml" time="4.496" timestamp="2026-12-21T04:15:45" status="SUCCESS"/>
+    <testcase id="map-overview" name="map-overview" classname="map-overview" file=".maestro/screenshots/map-overview.yaml" time="4.664" timestamp="2026-12-21T04:15:50" status="SUCCESS"/>
+    <testcase id="mark-visited" name="mark-visited" classname="mark-visited" file=".maestro/screenshots/mark-visited.yaml" time="8.825" timestamp="2026-12-21T04:15:54" status="SUCCESS"/>
+    <testcase id="profile" name="profile" classname="profile" file=".maestro/screenshots/profile.yaml" time="8.194" timestamp="2026-12-21T04:16:03" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
