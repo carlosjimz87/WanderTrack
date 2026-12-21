@@ -93,8 +93,11 @@ internal fun MapScreenContent(
         position = uiState.lastCameraPosition ?: CameraPosition.fromLatLngZoom(LatLng(0.0, 0.0), 2f)
     }
     var hasCenteredOnVisited by remember { mutableStateOf(false) }
-    LaunchedEffect(uiState.isLoading, uiState.visitedUnionBounds) {
-        if (BuildConfig.OFFLINE_MAP || isPreview || uiState.isLoading || hasCenteredOnVisited) return@LaunchedEffect
+    // CameraUpdateFactory throws until Maps is initialized; camera updates wait for the loaded map.
+    // The canvas leaves composition while loading, so each load cycle waits for a new callback.
+    var isMapLoaded by remember(uiState.isLoading) { mutableStateOf(false) }
+    LaunchedEffect(uiState.isLoading, uiState.visitedUnionBounds, isMapLoaded) {
+        if (BuildConfig.OFFLINE_MAP || isPreview || uiState.isLoading || !isMapLoaded || hasCenteredOnVisited) return@LaunchedEffect
         if (uiState.visitedCountryCodes.isNotEmpty() && uiState.visitedUnionBounds == null) return@LaunchedEffect
         hasCenteredOnVisited = true
         if (uiState.selectedCountry == null) uiState.visitedUnionBounds?.let {
@@ -125,8 +128,8 @@ internal fun MapScreenContent(
         val cameraInset = if (uiState.selectedCountry != null) {
             if (citiesExpanded) maximumSheetHeight else minOf(280.dp, maximumSheetHeight)
         } else 0.dp
-        LaunchedEffect(uiState.selectedCountry?.code, uiState.selectionRequest, citiesExpanded, cameraInset) {
-            if (BuildConfig.OFFLINE_MAP || isPreview) return@LaunchedEffect
+        LaunchedEffect(uiState.selectedCountry?.code, uiState.selectionRequest, citiesExpanded, cameraInset, isMapLoaded) {
+            if (BuildConfig.OFFLINE_MAP || isPreview || !isMapLoaded) return@LaunchedEffect
             val country = uiState.selectedCountry ?: return@LaunchedEffect
             val points = uiState.countryBorders[country.code]?.polygons?.flatten().orEmpty()
             if (points.isNotEmpty()) {
@@ -138,7 +141,7 @@ internal fun MapScreenContent(
             MapLoadingOverlay(Modifier.fillMaxSize().padding(bottom = sheetHeight))
         } else MapCanvas(
             visitedCountryCodes = uiState.visitedCountryCodes, countryBorders = uiState.countryBorders,
-            cameraPositionState = cameraPositionState, onMapClick = onMapClick,
+            cameraPositionState = cameraPositionState, onMapClick = onMapClick, onMapLoaded = { isMapLoaded = true },
             onUserMove = { onUserMove(cameraPositionState.position) }, isSameCountrySelected = isSameCountrySelected,
             selectedCountryCode = uiState.selectedCountry?.code, sheetPeekHeight = sheetHeight,
             cameraBottomInset = cameraInset, selectionRequest = uiState.selectionRequest,
