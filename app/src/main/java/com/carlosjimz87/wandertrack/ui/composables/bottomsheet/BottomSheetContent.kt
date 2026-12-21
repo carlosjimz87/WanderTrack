@@ -1,5 +1,10 @@
 package com.carlosjimz87.wandertrack.ui.composables.bottomsheet
 
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -63,6 +68,7 @@ fun CountryBottomSheetContent(
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     initialFilter: CityFilter = CityFilter.All,
+    actionsEnabled: Boolean = true,
 ) {
     val colors = LocalAtlasColors.current
     var filter by rememberSaveable(country.code) { mutableStateOf(initialFilter) }
@@ -85,9 +91,23 @@ fun CountryBottomSheetContent(
             item(key = "heading") {
                 Column {
                     Box(
-                        Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 12.dp)
-                            .size(36.dp, 4.dp).background(colors.textTertiary.copy(alpha = 0.35f), CircleShape)
-                    )
+                        Modifier.fillMaxWidth().height(40.dp).testTag("country-sheet-handle")
+                            .semantics { stateDescription = expansionDescription }
+                            .clickable(role = Role.Button, onClickLabel = expansionDescription) { onExpandedChange(!expanded) }
+                            .pointerInput(expanded) {
+                                var drag = 0f
+                                detectVerticalDragGestures(
+                                    onDragStart = { drag = 0f },
+                                    onVerticalDrag = { change, amount -> change.consume(); drag += amount },
+                                    onDragEnd = {
+                                        if (drag < -viewConfiguration.touchSlop) onExpandedChange(true)
+                                        else if (drag > viewConfiguration.touchSlop) onExpandedChange(false)
+                                    },
+                                )
+                            }, contentAlignment = Alignment.Center,
+                    ) {
+                        Box(Modifier.size(36.dp, 4.dp).background(colors.textTertiary.copy(alpha = 0.35f), CircleShape))
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(country.name, style = MapTypography.countryTitle, color = colors.textPrimary)
@@ -115,7 +135,7 @@ fun CountryBottomSheetContent(
                     }
                     Spacer(Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        VisitedButton(onToggleVisited, country.code, country.visited, Modifier.weight(1f))
+                        VisitedButton(onToggleVisited, country.code, country.visited, Modifier.weight(1f), enabled = actionsEnabled)
                         OutlinedButton(
                             onClick = {},
                             enabled = false,
@@ -187,7 +207,7 @@ fun CountryBottomSheetContent(
                     }
                 }
                 itemsIndexed(rows, key = { _, city -> city.name }) { index, city ->
-                    CityRow(city.name, city.visited, onToggle = { onToggleCityVisited(city.name) })
+                    CityRow(city.name, city.visited, onToggle = { onToggleCityVisited(city.name) }, enabled = actionsEnabled)
                     if (index < rows.lastIndex) {
                         HorizontalDivider(color = colors.textPrimary.copy(alpha = 0.08f), thickness = 1.dp)
                     }

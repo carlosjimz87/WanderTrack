@@ -11,6 +11,13 @@ import com.google.android.gms.maps.model.LatLngBounds
 /** Immutable map presentation contract consumed by Compose, independent of business entities. */
 data class MapScreenUiState(
     val isLoading: Boolean = true,
+    val searchQuery: String = "",
+    val searchResults: List<com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySearchResult> = emptyList(),
+    val selectionRequest: Long = 0,
+    val pendingUnmarkName: String? = null,
+    val isSavingVisits: Boolean = false,
+    val removal: CountryRemoval? = null,
+    val visitError: String? = null,
     val loadErrorMessage: String? = null,
     val visitedCountryCodes: Set<String> = emptySet(),
     val selectedCountry: CountrySheetUiModel? = null,
@@ -25,6 +32,13 @@ data class MapScreenUiState(
 
 fun MapUiState.toScreenUiState() = MapScreenUiState(
     isLoading = isLoading,
+    searchQuery = searchQuery,
+    searchResults = com.carlosjimz87.wandertrack.ui.screens.map.model.searchCountries(countries, searchQuery),
+    selectionRequest = selectionRequest,
+    pendingUnmarkName = countries.find { it.code == pendingUnmarkCode }?.name,
+    isSavingVisits = isSavingVisits,
+    removal = removal,
+    visitError = errorMessage,
     loadErrorMessage = loadErrorMessage,
     visitedCountryCodes = visitedCountryCodes,
     // The visit sets are updated atomically by the existing callbacks. The catalog/selection

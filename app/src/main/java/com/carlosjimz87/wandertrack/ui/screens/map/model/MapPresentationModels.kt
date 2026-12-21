@@ -77,3 +77,12 @@ private fun City.toRowUiModel() = CityRowUiModel(
     latitude = latitude,
     longitude = longitude,
 )
+
+data class CountrySearchResult(val code: String, val name: String)
+
+internal fun searchCountries(countries: List<Country>, query: String): List<CountrySearchResult> {
+    val text = query.trim()
+    if (text.isEmpty()) return emptyList()
+    return countries.asSequence().filter { it.name.contains(text, ignoreCase = true) }
+        .sortedBy { it.name }.map { CountrySearchResult(it.code, it.name) }.toList()
+}

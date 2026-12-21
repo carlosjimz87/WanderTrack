@@ -36,6 +36,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -67,6 +70,8 @@ fun OfflineMapCanvas(
     zoomControlsBottomPadding: Dp = 0.dp,
     visitedCities: List<CityRowUiModel> = emptyList(),
     showZoomControls: Boolean = true,
+    cameraBottomInset: Dp = zoomControlsBottomPadding,
+    selectionRequest: Long = 0,
 ) {
     val context = LocalContext.current
     val isPreview = LocalInspectionMode.current
@@ -78,7 +83,7 @@ fun OfflineMapCanvas(
     var zoom by remember { mutableStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     val density = LocalDensity.current
-    val bottomInset = with(density) { zoomControlsBottomPadding.toPx() }
+    val bottomInset = with(density) { cameraBottomInset.toPx() }
     val projectionScale = max(canvasSize.width / 360f, canvasSize.height / 180f)
     val latestOnMapClick by rememberUpdatedState(onMapClick)
     val latestOnUserMove by rememberUpdatedState(onUserMove)
@@ -94,7 +99,7 @@ fun OfflineMapCanvas(
     val focusedViewport = remember(selectedCountryCode, canvasSize, countryBorders, bottomInset) {
         countryBorders[selectedCountryCode]?.let { countryViewport(it, canvasSize, bottomInset) }
     }
-    LaunchedEffect(selectedCountryCode, canvasSize, countryBorders, focusedViewport) {
+    LaunchedEffect(selectedCountryCode, selectionRequest, canvasSize, countryBorders, focusedViewport) {
         val selected = selectedCountryCode
         if (canvasSize.width == 0 || canvasSize.height == 0) return@LaunchedEffect
         if (selected == null) {
@@ -134,7 +139,9 @@ fun OfflineMapCanvas(
     val land = atlasColors.mapLand
     val border = Color.White
     val visitedFill = atlasColors.mapVisited
-    val selectedFill = atlasColors.focusRing.copy(alpha = 0.28f)
+    val selectedFill = if (selectedCountryCode in visitedCountryCodes)
+        androidx.compose.ui.graphics.lerp(visitedFill, Color.Black, 0.08f)
+    else androidx.compose.ui.graphics.lerp(land, atlasColors.textTertiary, 0.15f)
 
     val markerImages = remember(visitedCities, density.density, density.fontScale, atlasColors) {
         visitedCities.associateWith { city ->
@@ -146,6 +153,15 @@ fun OfflineMapCanvas(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("offline-map")
+                .semantics {
+                    if (com.carlosjimz87.wandertrack.BuildConfig.SCREENSHOT_MODE && projectionScale > 0) {
+                        val center = LatLng(
+                            (pan.y / (projectionScale * zoom)).toDouble().coerceIn(-90.0, 90.0),
+                            (-pan.x / (projectionScale * zoom)).toDouble(),
+                        )
+                        text = AnnotatedString(com.google.android.gms.maps.model.CameraPosition.fromLatLngZoom(center, zoom).toString())
+                    }
+                }
                 .onSizeChanged { canvasSize = it }
                 .pointerInput(Unit) {
                     detectTransformGestures { _, panChange, zoomChange, _ ->
@@ -192,6 +208,7 @@ fun OfflineMapCanvas(
                     border,
                     style = Stroke(width = 0.75.dp.toPx() / (baseScale * renderZoom))
                 )
+                drawPath(countryDrawPaths.selected, Color.Black, style = Stroke(width = 2.dp.toPx() / (baseScale * renderZoom)))
             }
             markerImages.forEach { (city, marker) ->
                 val x = (requireNotNull(city.longitude).toFloat() + 180f) * baseScale * renderZoom + tx

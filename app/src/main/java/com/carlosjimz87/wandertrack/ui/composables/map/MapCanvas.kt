@@ -64,6 +64,8 @@ fun MapCanvas(
     sheetPeekHeight: Dp = 0.dp,
     visitedCities: List<CityRowUiModel> = emptyList(),
     showZoomControls: Boolean = true,
+    cameraBottomInset: Dp = sheetPeekHeight,
+    selectionRequest: Long = 0,
 ) {
     val atlasColors = LocalAtlasColors.current
     // Android Studio cannot initialize Google Maps or Koin; show the same local atlas
@@ -81,6 +83,8 @@ fun MapCanvas(
             zoomControlsBottomPadding = sheetPeekHeight,
             visitedCities = visitedCities,
             showZoomControls = showZoomControls,
+            cameraBottomInset = cameraBottomInset,
+            selectionRequest = selectionRequest,
         )
         return
     }
@@ -137,7 +141,7 @@ fun MapCanvas(
                 .fillMaxSize()
                 .background(atlasColors.mapSea),
             // Keeps the Google attribution and camera centre above the sheet covering the map.
-            contentPadding = PaddingValues(bottom = sheetPeekHeight),
+            contentPadding = PaddingValues(bottom = cameraBottomInset),
             properties = MapProperties(
                 mapStyleOptions = mapStyle,
                 isBuildingEnabled = false,
@@ -190,9 +194,11 @@ fun MapCanvas(
             selectedPolygons.forEach { polygon ->
                 Polygon(
                     points = polygon,
-                    fillColor = Color.Transparent,
-                    strokeColor = Color.White,
-                    strokeWidth = with(density) { 1.dp.toPx() },
+                    fillColor = if (selectedCountryCode in visitedCountryCodes)
+                        androidx.compose.ui.graphics.lerp(atlasColors.mapVisited, Color.Black, 0.08f)
+                    else androidx.compose.ui.graphics.lerp(atlasColors.mapLand, atlasColors.textTertiary, 0.15f),
+                    strokeColor = Color.Black,
+                    strokeWidth = with(density) { 2.dp.toPx() },
                     zIndex = 2f
                 )
             }

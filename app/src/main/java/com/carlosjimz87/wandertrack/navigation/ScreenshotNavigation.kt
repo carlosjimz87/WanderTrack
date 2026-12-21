@@ -1,5 +1,8 @@
 package com.carlosjimz87.wandertrack.navigation
 
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
+import com.carlosjimz87.wandertrack.ui.preview.MapStateFixtureScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +27,11 @@ import org.koin.compose.koinInject
 /** Stable, credential-free route for visual Maestro flows with local data and map geometry. */
 @Composable
 fun ScreenshotNavigation() {
+    val fixture = (LocalContext.current as? Activity)?.intent?.getStringExtra("mapFixture")
+    if (fixture in setOf("loading", "error", "empty", "visited", "unvisited")) {
+        MapStateFixtureScreen(requireNotNull(fixture))
+        return
+    }
     var showProfile by remember { mutableStateOf(false) }
     var profile by remember { mutableStateOf(ProfileData(username = "Demo Traveler").toScreenUiState()) }
     val firestoreRepository: FirestoreRepository = koinInject()

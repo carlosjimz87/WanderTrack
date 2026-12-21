@@ -34,9 +34,11 @@ fun VisitedButton(
     countryCode: String,
     countryVisited: Boolean,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val colors = LocalAtlasColors.current
     Button(
+        enabled = enabled,
         onClick = { onToggleVisited(countryCode) },
         colors = ButtonDefaults.buttonColors(
             containerColor = if (countryVisited) colors.travelVisited else Color.Transparent,

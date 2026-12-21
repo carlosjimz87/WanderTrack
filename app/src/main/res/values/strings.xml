@@ -116,4 +116,17 @@
     <string name="country_no_matching_cities">No cities in this filter</string>
     <string name="country_cities_expanded">Expanded</string>
     <string name="country_cities_collapsed">Collapsed</string>
+    <string name="map_clear_search">Clear search</string>
+    <string name="map_no_search_results">No countries found</string>
+    <string name="map_loading_atlas">LOADING YOUR ATLAS…</string>
+    <string name="map_empty_title">A blank map. For now.</string>
+    <string name="map_empty_title_accent">For now.</string>
+    <string name="map_empty_hint">Tap a country you’ve been to, or search for it.</string>
+    <string name="map_unmark_title">Remove %1$s?</string>
+    <string name="map_unmark_message">You have visited cities in this country. Keep those visits while marking the country as not visited, or remove the city visits too.</string>
+    <string name="map_keep_cities">Keep city visits</string>
+    <string name="map_remove_cities">Remove city visits</string>
+    <string name="map_country_removed">%1$s removed</string>
+    <string name="map_undo">Undo</string>
+    <string name="map_save_error">Could not save your visits. Please try again.</string>
 </resources>

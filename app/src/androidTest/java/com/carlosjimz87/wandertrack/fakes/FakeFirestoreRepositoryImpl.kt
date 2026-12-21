@@ -78,6 +78,17 @@ class FakeFirestoreRepositoryImpl(
         recalculateAndUpdateStats(userId)
     }
 
+    override suspend fun updateCountryAndCities(userId: String, code: String, visited: Boolean, cities: Set<String>?) {
+        if (shouldFailUpdate) throw IllegalStateException("updateCountryAndCities failed")
+        val countries = visitedCountries.getOrPut(userId) { mutableSetOf() }
+        if (visited) countries.add(code) else countries.remove(code)
+        if (cities != null) {
+            val userCities = visitedCities.getOrPut(userId) { mutableMapOf() }
+            if (cities.isEmpty()) userCities.remove(code) else userCities[code] = cities.toMutableSet()
+        }
+        recalculateAndUpdateStats(userId)
+    }
+
     override suspend fun updateCityVisited(
         userId: String,
         countryCode: String,

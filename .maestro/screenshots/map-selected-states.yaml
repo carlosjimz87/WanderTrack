@@ -1,0 +1,82 @@
+appId: com.carlosjimz87.wandertrack
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: "25 countries visited"
+    timeout: 60000
+- tapOn:
+    id: "map-search"
+- inputText: "zxqv"
+- assertVisible: "No countries found"
+- takeScreenshot: map-search-no-results
+- tapOn: "Clear search"
+- inputText: "United Kingdom"
+- assertVisible:
+    id: "country-result-GB"
+- takeScreenshot: map-search-result
+- tapOn:
+    id: "country-result-GB"
+- assertVisible: "2 of 10 cities · Been here"
+- assertVisible: "Search countries"
+- takeScreenshot: map-selected-visited
+- swipe:
+    from:
+      id: "country-sheet-handle"
+    direction: UP
+    duration: 700
+- assertVisible: "All 10"
+- assertVisible: "Visited 2"
+- waitForAnimationToEnd:
+    timeout: 3000
+- copyTextFrom:
+    id: "offline-map"
+- evalScript: ${output.camera = maestro.copiedText}
+- tapOn: "Visited 2"
+- copyTextFrom:
+    id: "offline-map"
+- assertTrue: ${output.camera === maestro.copiedText}
+- tapOn: "Not yet 8"
+- copyTextFrom:
+    id: "offline-map"
+- assertTrue: ${output.camera === maestro.copiedText}
+- tapOn: "All 10"
+- copyTextFrom:
+    id: "offline-map"
+- assertTrue: ${output.camera === maestro.copiedText}
+- tapOn: "Portsmouth"
+- assertVisible: "3 of 10 cities · Been here"
+- copyTextFrom:
+    id: "offline-map"
+- assertTrue: ${output.camera === maestro.copiedText}
+- tapOn: "Portsmouth"
+- assertVisible: "2 of 10 cities · Been here"
+- tapOn: "Been here"
+- assertVisible: "Remove United Kingdom?"
+- tapOn: "Cancel"
+- assertVisible: "2 of 10 cities · Been here"
+- tapOn: "Been here"
+- tapOn: "Keep city visits"
+- assertVisible: "2 of 10 cities · Not yet"
+- assertVisible: "United Kingdom removed"
+- takeScreenshot: map-unmarked-snackbar
+- tapOn: "Undo"
+- assertVisible: "2 of 10 cities · Been here"
+- tapOn: "Been here"
+- tapOn: "Remove city visits"
+- assertVisible: "0 of 10 cities · Not yet"
+- assertVisible: "Visited 0"
+- assertVisible: "United Kingdom removed"
+- takeScreenshot: map-cleared-snackbar
+- tapOn: "Undo"
+- assertVisible: "2 of 10 cities · Been here"
+- assertVisible: "Visited 2"
+- swipe:
+    from:
+      id: "country-sheet-handle"
+    direction: DOWN
+    duration: 700
+- assertVisible: "See 10 cities"
+- assertNotVisible: "All 10"
+- takeScreenshot: map-drag-collapsed

@@ -1,5 +1,6 @@
 package com.carlosjimz87.wandertrack.ui.composables.map
 
+import kotlin.math.ceil
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -24,7 +25,7 @@ internal fun cityMarkerBitmap(
     val height = maxOf(14f * density, text.fontMetrics.bottom - text.fontMetrics.top + 4f * density)
     val labelX = 12f * density
     val width = labelX + text.measureText(name) + 3f * density
-    return Bitmap.createBitmap(width.toInt().coerceAtLeast(1), height.toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888).also { bitmap ->
+    return Bitmap.createBitmap(ceil(width).toInt().coerceAtLeast(1), ceil(height).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888).also { bitmap ->
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.color = paper.toArgb()

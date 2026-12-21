@@ -100,6 +100,28 @@ class FirestoreRepositoryImpl(
         recalculateAndUpdateStats(userId)
     }
 
+    override suspend fun updateCountryAndCities(
+        userId: String, code: String, visited: Boolean, cities: Set<String>?,
+    ) = withEnsuredUser(userId) {
+        val batch = firestoreDatabase.batch()
+        batch.update(userDoc(userId), VISITED_COUNTRIES,
+            if (visited) FieldValue.arrayUnion(code) else FieldValue.arrayRemove(code))
+        if (cities != null) {
+            if (cities.isEmpty()) batch.delete(cityDoc(userId, code))
+            else batch.set(cityDoc(userId, code), mapOf("cities" to cities.toList()))
+        }
+        batch.commit().await()
+        // Visits are committed already. A derived-profile refresh failure must not make the
+        // caller roll back the displayed visits or claim the atomic write failed.
+        try {
+            recalculateAndUpdateStats(userId)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("FirestoreRepo -> Failed to refresh stats after visit commit", e)
+        }
+    }
+
     override suspend fun updateCityVisited(
         userId: String,
         countryCode: String,

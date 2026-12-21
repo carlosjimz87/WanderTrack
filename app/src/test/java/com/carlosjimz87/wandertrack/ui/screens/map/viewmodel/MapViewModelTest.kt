@@ -9,7 +9,6 @@ import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
 import com.carlosjimz87.wandertrack.domain.repo.MapRepository
 import com.carlosjimz87.wandertrack.domain.usecase.GetCountriesUseCase
 import com.carlosjimz87.wandertrack.domain.usecase.GetCountryGeometriesUseCase
-import com.carlosjimz87.wandertrack.domain.usecase.UpdateCityVisitedUseCase
 import com.carlosjimz87.wandertrack.domain.usecase.UpdateCountryVisitedUseCase
 import com.carlosjimz87.wandertrack.ui.screens.map.state.toScreenUiState
 import com.carlosjimz87.wandertrack.ui.screens.map.model.visitedCityMarkers
@@ -47,7 +46,6 @@ class MapViewModelTest {
     private lateinit var getCountriesUseCase: GetCountriesUseCase
     private lateinit var getCountryGeometriesUseCase: GetCountryGeometriesUseCase
     private lateinit var updateCountryVisitedUseCase: UpdateCountryVisitedUseCase
-    private lateinit var updateCityVisitedUseCase: UpdateCityVisitedUseCase
     private lateinit var mapRepository: MapRepository
 
     @Before
@@ -55,8 +53,8 @@ class MapViewModelTest {
         getCountriesUseCase = mockk()
         getCountryGeometriesUseCase = mockk()
         updateCountryVisitedUseCase = mockk()
-        updateCityVisitedUseCase = mockk()
         mapRepository = mockk(relaxed = true)
+        coEvery { updateCountryVisitedUseCase.executeWithCities(any(), any(), any(), any()) } just Runs
 
         coEvery { getCountriesUseCase.execute(any()) } returns listOf(
             Country(
@@ -100,7 +98,6 @@ class MapViewModelTest {
             getCountriesUseCase = getCountriesUseCase,
             getCountryGeometriesUseCase = getCountryGeometriesUseCase,
             updateCountryVisitedUseCase = updateCountryVisitedUseCase,
-            updateCityVisitedUseCase = updateCityVisitedUseCase,
             mapRepo = mapRepository,
             ioDispatcher = mainDispatcherRule.testDispatcher,
             computationDispatcher = mainDispatcherRule.testDispatcher,
@@ -137,7 +134,6 @@ class MapViewModelTest {
             getCountriesUseCase = retryCountriesUseCase,
             getCountryGeometriesUseCase = getCountryGeometriesUseCase,
             updateCountryVisitedUseCase = updateCountryVisitedUseCase,
-            updateCityVisitedUseCase = updateCityVisitedUseCase,
             mapRepo = mapRepository,
             ioDispatcher = mainDispatcherRule.testDispatcher,
             computationDispatcher = mainDispatcherRule.testDispatcher,
@@ -169,18 +165,19 @@ class MapViewModelTest {
         viewModel.uiState.first { !it.isLoading }
 
         viewModel.toggleCountryVisited("FR")
+        advanceUntilIdle()
         // La actualización de UI es optimista/sincrónica; persistencia es en IO
         val st1 = viewModel.uiState.value
         assertTrue("FR" in st1.visitedCountryCodes, "FR debe añadirse a visitados")
 
         viewModel.toggleCountryVisited("FR")
+        advanceUntilIdle()
         val st2 = viewModel.uiState.value
         assertFalse("FR" in st2.visitedCountryCodes, "FR debe eliminarse de visitados")
     }
 
     @Test
     fun `toggleCityVisited updates visitedCities and country state`() = runTest {
-        coEvery { updateCityVisitedUseCase.execute(any(), any(), any(), any()) } just Runs
         coEvery { updateCountryVisitedUseCase.execute(any(), any(), any()) } just Runs
 
         // Espera a fin de carga
@@ -188,6 +185,7 @@ class MapViewModelTest {
 
         // Marcar Paris visitada → FR debería pasar a visitado
         viewModel.toggleCityVisited("FR", "Paris")
+        advanceUntilIdle()
         var st = viewModel.uiState.value
 
         assertTrue(
@@ -202,6 +200,7 @@ class MapViewModelTest {
 
         // Desmarcar Paris → FR vuelve a no visitado
         viewModel.toggleCityVisited("FR", "Paris")
+        advanceUntilIdle()
         st = viewModel.uiState.value
         assertFalse(
             "FR" in st.visitedCountryCodes,
@@ -211,7 +210,6 @@ class MapViewModelTest {
 
     @Test
     fun `selected rows markers and country control follow the existing callbacks including reselection`() = runTest {
-        coEvery { updateCityVisitedUseCase.execute(any(), any(), any(), any()) } just Runs
         coEvery { updateCountryVisitedUseCase.execute(any(), any(), any()) } just Runs
         viewModel.uiState.first { !it.isLoading }
         val point = LatLng(48.8566, 2.3522)
@@ -220,6 +218,7 @@ class MapViewModelTest {
         assertFalse(viewModel.uiState.value.toScreenUiState().selectedCountry!!.visited)
 
         viewModel.toggleCityVisited("FR", "Paris")
+        advanceUntilIdle()
         val marked = viewModel.uiState.value.toScreenUiState().selectedCountry!!
         assertTrue(marked.visited)
         assertTrue(marked.cities.single().visited)
@@ -227,6 +226,9 @@ class MapViewModelTest {
         assertEquals(48.8566, marked.visitedCityMarkers.single().latitude!!, 0.00001)
 
         viewModel.toggleCountryVisited("FR")
+        assertEquals("FR", viewModel.uiState.value.pendingUnmarkCode)
+        viewModel.confirmUnmark(keepCities = false)
+        advanceUntilIdle()
         viewModel.onMapClick(point).join()
         val cleared = viewModel.uiState.value.toScreenUiState().selectedCountry!!
         assertFalse(cleared.visited)
@@ -234,18 +236,21 @@ class MapViewModelTest {
         assertTrue(cleared.visitedCityMarkers.isEmpty())
 
         viewModel.toggleCountryVisited("FR")
+        advanceUntilIdle()
         val countryOnly = viewModel.uiState.value.toScreenUiState().selectedCountry!!
         assertTrue(countryOnly.visited)
         assertTrue(countryOnly.visitedCityMarkers.isEmpty())
         viewModel.toggleCityVisited("FR", "Paris")
+        advanceUntilIdle()
         viewModel.toggleCityVisited("FR", "Paris")
+        advanceUntilIdle()
         assertFalse(viewModel.uiState.value.toScreenUiState().selectedCountry!!.visited)
         assertTrue(viewModel.uiState.value.toScreenUiState().selectedCountry!!.visitedCityMarkers.isEmpty())
         advanceUntilIdle()
-        coVerify(exactly = 2) { updateCityVisitedUseCase.execute("testUser", "FR", "Paris", true) }
-        coVerify(exactly = 1) { updateCityVisitedUseCase.execute("testUser", "FR", "Paris", false) }
-        coVerify(exactly = 1) { updateCountryVisitedUseCase.execute("testUser", "FR", false) }
-        coVerify(exactly = 1) { updateCountryVisitedUseCase.execute("testUser", "FR", true) }
+        coVerify(exactly = 2) { updateCountryVisitedUseCase.executeWithCities("testUser", "FR", true, setOf("Paris")) }
+        coVerify(exactly = 2) { updateCountryVisitedUseCase.executeWithCities("testUser", "FR", false, emptySet()) }
+        coVerify(exactly = 0) { updateCountryVisitedUseCase.execute("testUser", "FR", false) }
+        coVerify(exactly = 1) { updateCountryVisitedUseCase.executeWithCities("testUser", "FR", true, null) }
     }
 
     @Test
@@ -293,4 +298,164 @@ class MapViewModelTest {
         assertNotNull(result)
         assertEquals(0.0, result!!.first.latitude, 0.001)
     }
+    @Test
+    fun `search matches country names ignoring case and whitespace and selection clears query`() = runTest {
+        advanceUntilIdle()
+        viewModel.updateSearchQuery("  fRa  ")
+        assertEquals(listOf("France"), viewModel.uiState.value.toScreenUiState().searchResults.map { it.name })
+        viewModel.selectCountry("FR")
+        assertEquals("FR", viewModel.uiState.value.selectedCountry?.code)
+        assertEquals("", viewModel.uiState.value.searchQuery)
+        assertEquals(1L, viewModel.uiState.value.selectionRequest)
+        viewModel.selectCountry("FR")
+        assertEquals(2L, viewModel.uiState.value.selectionRequest)
+        viewModel.updateSearchQuery("No such country")
+        assertTrue(viewModel.uiState.value.toScreenUiState().searchResults.isEmpty())
+        viewModel.updateSearchQuery("   ")
+        assertTrue(viewModel.uiState.value.toScreenUiState().searchResults.isEmpty())
+    }
+
+    @Test
+    fun `cancel unmark keeps country cities selection and persistence unchanged`() = runTest {
+        advanceUntilIdle()
+        viewModel.selectCountry("US")
+        val before = viewModel.uiState.value
+        viewModel.toggleCountryVisited("US")
+        assertEquals("US", viewModel.uiState.value.pendingUnmarkCode)
+        assertTrue("US" in viewModel.uiState.value.visitedCountryCodes)
+        viewModel.cancelUnmark()
+        assertEquals(before, viewModel.uiState.value)
+        coVerify(exactly = 0) { updateCountryVisitedUseCase.executeWithCities(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `keep cities unmarks only country and undo restores country after reselection`() = runTest {
+        advanceUntilIdle()
+        viewModel.selectCountry("US")
+        viewModel.toggleCountryVisited("US")
+        viewModel.confirmUnmark(keepCities = true)
+        advanceUntilIdle()
+        viewModel.selectCountry("FR")
+        viewModel.selectCountry("US")
+        val state = viewModel.uiState.value
+        assertFalse(state.toScreenUiState().selectedCountry!!.visited)
+        assertEquals(setOf("New York"), state.visitedCities["US"])
+        assertEquals(listOf("New York"), state.toScreenUiState().selectedCountry!!.visitedCityMarkers.map { it.name })
+        assertEquals("United States", state.removal!!.name)
+        assertEquals(null, state.removal.removedCities)
+        coVerify { updateCountryVisitedUseCase.executeWithCities("testUser", "US", false, null) }
+        viewModel.undoRemoval(state.removal.id)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.toScreenUiState().selectedCountry!!.visited)
+        assertEquals(setOf("New York"), viewModel.uiState.value.visitedCities["US"])
+        assertEquals(null, viewModel.uiState.value.removal)
+        coVerify { updateCountryVisitedUseCase.executeWithCities("testUser", "US", true, null) }
+    }
+
+    @Test
+    fun `delete cities and undo restore all modified visits without affecting other countries`() = runTest {
+        advanceUntilIdle()
+        viewModel.selectCountry("US")
+        val before = viewModel.uiState.value
+        viewModel.toggleCountryVisited("US")
+        viewModel.confirmUnmark(keepCities = false)
+        advanceUntilIdle()
+        val removal = viewModel.uiState.value.removal!!
+        assertFalse("US" in viewModel.uiState.value.visitedCountryCodes)
+        assertTrue(viewModel.uiState.value.visitedCities["US"].orEmpty().isEmpty())
+        assertTrue(viewModel.uiState.value.toScreenUiState().selectedCountry!!.visitedCityMarkers.isEmpty())
+        assertEquals(setOf("New York"), removal.removedCities)
+        coVerify { updateCountryVisitedUseCase.executeWithCities("testUser", "US", false, emptySet()) }
+        viewModel.undoRemoval(removal.id)
+        advanceUntilIdle()
+        assertEquals(before.visitedCountryCodes, viewModel.uiState.value.visitedCountryCodes)
+        assertEquals(before.visitedCities, viewModel.uiState.value.visitedCities)
+        assertEquals(before.selectedCountry, viewModel.uiState.value.selectedCountry)
+        coVerify { updateCountryVisitedUseCase.executeWithCities("testUser", "US", true, setOf("New York")) }
+    }
+
+    @Test
+    fun `country without city visits needs no confirmation and can be undone`() = runTest {
+        advanceUntilIdle()
+        viewModel.toggleCountryVisited("FR")
+        advanceUntilIdle()
+        viewModel.toggleCountryVisited("FR")
+        assertEquals(null, viewModel.uiState.value.pendingUnmarkCode)
+        advanceUntilIdle()
+        assertFalse("FR" in viewModel.uiState.value.visitedCountryCodes)
+        val removal = viewModel.uiState.value.removal!!
+        viewModel.undoRemoval(removal.id)
+        advanceUntilIdle()
+        assertTrue("FR" in viewModel.uiState.value.visitedCountryCodes)
+        assertTrue(viewModel.uiState.value.visitedCities["FR"].orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `failed atomic removal restores visits and does not announce success`() = runTest {
+        advanceUntilIdle()
+        val before = viewModel.uiState.value
+        coEvery { updateCountryVisitedUseCase.executeWithCities(any(), any(), any(), any()) } throws IllegalStateException("write failed")
+        viewModel.toggleCountryVisited("US")
+        viewModel.confirmUnmark(keepCities = false)
+        advanceUntilIdle()
+        assertEquals(before.visitedCountryCodes, viewModel.uiState.value.visitedCountryCodes)
+        assertEquals(before.visitedCities, viewModel.uiState.value.visitedCities)
+        assertEquals(null, viewModel.uiState.value.removal)
+        assertNotNull(viewModel.uiState.value.errorMessage)
+        assertFalse(viewModel.uiState.value.isSavingVisits)
+    }
+
+    @Test
+    fun `failed undo retains token for retry and unmarked state`() = runTest {
+        advanceUntilIdle()
+        viewModel.toggleCountryVisited("US")
+        viewModel.confirmUnmark(keepCities = false)
+        advanceUntilIdle()
+        val removal = viewModel.uiState.value.removal!!
+        coEvery { updateCountryVisitedUseCase.executeWithCities(any(), any(), true, any()) } throws IllegalStateException("write failed")
+        viewModel.undoRemoval(removal.id)
+        advanceUntilIdle()
+        assertFalse("US" in viewModel.uiState.value.visitedCountryCodes)
+        assertTrue(viewModel.uiState.value.visitedCities["US"].orEmpty().isEmpty())
+        assertEquals(removal.code, viewModel.uiState.value.removal?.code)
+        assertEquals(removal.removedCities, viewModel.uiState.value.removal?.removedCities)
+        assertTrue(viewModel.uiState.value.removal!!.id > removal.id)
+        assertNotNull(viewModel.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun `visit mutation preserves camera and explicit selection request`() = runTest {
+        advanceUntilIdle()
+        viewModel.selectCountry("US")
+        val camera = CameraPosition(LatLng(37.0, -95.0), 4f, 20f, 0f)
+        viewModel.notifyUserMovedMap(camera)
+        val request = viewModel.uiState.value.selectionRequest
+        viewModel.toggleCityVisited("US", "Los Angeles")
+        advanceUntilIdle()
+        assertEquals(camera, viewModel.uiState.value.lastCameraPosition)
+        assertEquals(request, viewModel.uiState.value.selectionRequest)
+        viewModel.toggleCountryVisited("US")
+        viewModel.confirmUnmark(keepCities = true)
+        advanceUntilIdle()
+        assertEquals(camera, viewModel.uiState.value.lastCameraPosition)
+        assertEquals(request, viewModel.uiState.value.selectionRequest)
+    }
+
+    @Test
+    fun `undo merges removed cities with a later city visit`() = runTest {
+        advanceUntilIdle()
+        viewModel.toggleCountryVisited("US")
+        viewModel.confirmUnmark(keepCities = false)
+        advanceUntilIdle()
+        val removal = viewModel.uiState.value.removal!!
+        viewModel.toggleCityVisited("US", "Los Angeles")
+        // Undo is queued if a city write is still being saved.
+        viewModel.undoRemoval(removal.id)
+        advanceUntilIdle()
+        assertEquals(setOf("New York", "Los Angeles"), viewModel.uiState.value.visitedCities["US"])
+        assertTrue("US" in viewModel.uiState.value.visitedCountryCodes)
+        assertEquals(null, viewModel.uiState.value.removal)
+        coVerify { updateCountryVisitedUseCase.executeWithCities("testUser", "US", true, setOf("New York", "Los Angeles")) }
+    }
+
 }
