@@ -1,0 +1,151 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites tests="117" failures="0" errors="0" skipped="0"><testsuite name="AuthViewModelTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:13" hostname="Carloss-Mac-mini-7.local" time="1.586">
+  <properties />
+  <testcase name="email login maps common errors" classname="AuthViewModelTest" time="0.121" />
+  <testcase name="google login success sets loginSuccessful" classname="AuthViewModelTest" time="1.429" />
+  <testcase name="google login failure sets errorMessage" classname="AuthViewModelTest" time="0.001" />
+  <testcase name="authUiState emits Loading then success on email login" classname="AuthViewModelTest" time="0.001" />
+  <testcase name="email login success updates flags and session" classname="AuthViewModelTest" time="0.002" />
+  <testcase name="resendVerificationEmail updates state with success when user exists" classname="AuthViewModelTest" time="0.011" />
+  <testcase name="signup success sets verification flags and successMessage" classname="AuthViewModelTest" time="0.01" />
+  <testcase name="resendVerificationEmail updates state with error when no user" classname="AuthViewModelTest" time="0.001" />
+  <testcase name="email login blocked when email not verified" classname="AuthViewModelTest" time="0.003" />
+  <testcase name="logout clears authState and resets flags" classname="AuthViewModelTest" time="0.004" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.common.ExtensionsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:15" hostname="Carloss-Mac-mini-7.local" time="0.002">
+  <properties />
+  <testcase name="shouldAnimateToVisitedCountries only animates before centering when visits exist" classname="com.carlosjimz87.wandertrack.common.ExtensionsTest" time="0.0" />
+  <testcase name="calculateZoomLevel uses strict size thresholds" classname="com.carlosjimz87.wandertrack.common.ExtensionsTest" time="0.002" />
+  <testcase name="calculateZoomLevel uses the larger of latitude and longitude spans" classname="com.carlosjimz87.wandertrack.common.ExtensionsTest" time="0.0" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.data.repo.AtomicCountryVisitsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:15" hostname="Carloss-Mac-mini-7.local" time="0.739">
+  <properties />
+  <testcase name="failed commit propagates without publishing new stats" classname="com.carlosjimz87.wandertrack.data.repo.AtomicCountryVisitsTest" time="0.695" />
+  <testcase name="undo restores cities and country in one commit" classname="com.carlosjimz87.wandertrack.data.repo.AtomicCountryVisitsTest" time="0.026" />
+  <testcase name="remove clears cities in same commit as country flag" classname="com.carlosjimz87.wandertrack.data.repo.AtomicCountryVisitsTest" time="0.006" />
+  <testcase name="keep changes country in batch without touching city document" classname="com.carlosjimz87.wandertrack.data.repo.AtomicCountryVisitsTest" time="0.006" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.01">
+  <properties />
+  <testcase name="logout clears currentUser" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="login failure does not set currentUser" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.0" />
+  <testcase name="initial currentUser is null" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.0" />
+  <testcase name="login fails if email not verified" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="signup success returns message and sets currentUser" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="loginWithGoogle failure when configured" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="email login error table covers common Firebase codes" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.0" />
+  <testcase name="sendPasswordResetEmail error when configured" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="isUserLoggedIn reflects user presence and verification" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="loginWithGoogle success sets currentUser" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="resendVerificationEmail requires user" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="login success sets currentUser" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.001" />
+  <testcase name="sendPasswordResetEmail success and trace" classname="com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest" time="0.0" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.046">
+  <properties />
+  <testcase name="updateCountryVisited should mark country as visited" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="updateCityVisited removes empty country entry when last city is unmarked" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="atomic unmark can retain city visits across reload and undo profile totals" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="returned structures are copies and cannot mutate internal state" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="shouldFailFetch throws on fetches" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.003" />
+  <testcase name="shouldFailDelete throws on delete" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.002" />
+  <testcase name="unmarking country and city updates stats and visit list" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.003" />
+  <testcase name="deleteUserDocument removes all user data" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="fetchCountries should return initial data" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="ensureUserDocument initializes user data structures" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.002" />
+  <testcase name="updateCityVisited should mark city as visited" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.0" />
+  <testcase name="seedVisited populates data and stats correctly" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.0" />
+  <testcase name="fetchUserVisits returns correct country and city visits" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="stats handle empty metaCountries safely (worldPercent 0, no crash)" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="ensureUserDocument is idempotent and does not clobber data" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.002" />
+  <testcase name="fake profile overrides computed stats" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.001" />
+  <testcase name="atomic clear and undo restore cities and derived totals" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.009" />
+  <testcase name="multi-user isolation works" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.002" />
+  <testcase name="fetchUserProfile returns expected stats after updates" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.0" />
+  <testcase name="shouldFailUpdate throws on updates" classname="com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest" time="0.0" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.data.repo.MapRepositoryImplTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.12">
+  <properties />
+  <testcase name="getCountryCodeFromLatLng resolves point inside bounds" classname="com.carlosjimz87.wandertrack.data.repo.MapRepositoryImplTest" time="0.119" />
+  <testcase name="lazy caches are stable across calls" classname="com.carlosjimz87.wandertrack.data.repo.MapRepositoryImplTest" time="0.0" />
+  <testcase name="getCountryBounds computes bounds from polygons" classname="com.carlosjimz87.wandertrack.data.repo.MapRepositoryImplTest" time="0.001" />
+  <testcase name="getCountryGeometries returns provided geometries" classname="com.carlosjimz87.wandertrack.data.repo.MapRepositoryImplTest" time="0.0" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.data.repo.SessionManagerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.008">
+  <properties />
+  <testcase name="FakeSessionManagerImpl contract" classname="com.carlosjimz87.wandertrack.data.repo.SessionManagerTest" time="0.004" />
+  <testcase name="SessionManagerImpl contract" classname="com.carlosjimz87.wandertrack.data.repo.SessionManagerTest" time="0.004" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.023">
+  <properties />
+  <testcase name="a digit anywhere meets the number requirement" classname="com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest" time="0.021" />
+  <testcase name="surrounding whitespace does not count towards the length" classname="com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest" time="0.001" />
+  <testcase name="eight letters meet the length requirement but not the number one" classname="com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest" time="0.0" />
+  <testcase name="seven characters do not meet the length requirement" classname="com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest" time="0.0" />
+  <testcase name="empty password meets no requirement" classname="com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest" time="0.0" />
+  <testcase name="eight characters with a digit meet both requirements" classname="com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest" time="0.0" />
+  <testcase name="indicator updates as the password is typed" classname="com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest" time="0.001" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.116">
+  <properties />
+  <testcase name="SDK listener is registered again for final render and cleared after each wait" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.089" />
+  <testcase name="opening stays pending through initial render and camera move until final render" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.005" />
+  <testcase name="fallback framing that never settles cannot block the opening" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.004" />
+  <testcase name="no relocation needs only the initial valid viewport render" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.003" />
+  <testcase name="leaving composition cancels the wait and prevents a later camera move" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.003" />
+  <testcase name="final render is not requested until camera positioning has finished" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.002" />
+  <testcase name="already rendered SDK invokes callback inline without hanging" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.005" />
+  <testcase name="missing initial callback ends opening at the deadline with the camera still framed" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.001" />
+  <testcase name="missing final callback ends opening without moving the camera twice" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.001" />
+  <testcase name="timeout without relocation ends opening without camera work" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.0" />
+  <testcase name="SDK listener is cleared on cancellation and stale callback is harmless" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.002" />
+  <testcase name="fallback framing on a map without layout does not crash the opening" classname="com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest" time="0.001" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.002">
+  <properties />
+  <testcase name="empty countries and unusable positions do not create phantom markers" classname="com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModelTest" time="0.002" />
+  <testcase name="filters partition rows in catalog order without changing counts or markers" classname="com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModelTest" time="0.0" />
+  <testcase name="mark and unmark immediately move the row between filters and update map markers" classname="com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModelTest" time="0.0" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.ui.screens.map.state.InitialMapBoundsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.004">
+  <properties />
+  <testcase name="visited snapshot resolves bounds even before asynchronous union arrives" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.InitialMapBoundsTest" time="0.003" />
+  <testcase name="empty visits or missing geometry are valid no move cases" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.InitialMapBoundsTest" time="0.001" />
+  <testcase name="initial selection takes precedence over overview and saved camera" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.InitialMapBoundsTest" time="0.0" />
+  <testcase name="restored camera is kept instead of framing visited countries again" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.InitialMapBoundsTest" time="0.0" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiStateTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.011">
+  <properties />
+  <testcase name="maps loading and load error into presentation state" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiStateTest" time="0.003" />
+  <testcase name="atlas summary has no world share before the country catalog loads" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiStateTest" time="0.0" />
+  <testcase name="maps selected country into presentation model without exposing domain entity" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiStateTest" time="0.006" />
+  <testcase name="summarises visited countries, cities, distinct continents and world share for the atlas sheet" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiStateTest" time="0.0" />
+  <testcase name="visit sets override stale selection and catalog flags after toggles or reselection" classname="com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiStateTest" time="0.001" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.314">
+  <properties />
+  <testcase name="toggleCountryVisited adds and removes correctly" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.103" />
+  <testcase name="getVisitedCountriesCenterAndBounds returns valid data" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.023" />
+  <testcase name="failed atomic removal restores visits and does not announce success" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.019" />
+  <testcase name="notifyUserMovedMap sets camera position" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.013" />
+  <testcase name="loadData sets countries and visited states correctly" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.011" />
+  <testcase name="resolveCountryFromLatLng sets selectedCountry and returns bounds" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.015" />
+  <testcase name="undo merges removed cities with a later city visit" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.007" />
+  <testcase name="toggleCityVisited updates visitedCities and country state" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.007" />
+  <testcase name="country without city visits needs no confirmation and can be undone" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.004" />
+  <testcase name="visit mutation preserves camera and explicit selection request" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.004" />
+  <testcase name="cancel unmark keeps country cities selection and persistence unchanged" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.014" />
+  <testcase name="search matches country names ignoring case and whitespace and selection clears query" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.015" />
+  <testcase name="retryLoad clears error reloads data and exits loading state" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.013" />
+  <testcase name="keep cities unmarks only country and undo restores country after reselection" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.01" />
+  <testcase name="failed undo retains token for retry and unmarked state" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.006" />
+  <testcase name="selected rows markers and country control follow the existing callbacks including reselection" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.027" />
+  <testcase name="delete cities and undo restore all modified visits without affecting other countries" classname="com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest" time="0.021" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.ui.screens.profile.state.ProfileScreenUiStateTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.002">
+  <properties />
+  <testcase name="mapsProfileAndAchievementValuesForPresentation" classname="com.carlosjimz87.wandertrack.ui.screens.profile.state.ProfileScreenUiStateTest" time="0.002" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.ui.screens.profile.viewmodel.ProfileViewModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.072">
+  <properties />
+  <testcase name="loadProfile formats username from Firestore" classname="com.carlosjimz87.wandertrack.ui.screens.profile.viewmodel.ProfileViewModelTest" time="0.067" />
+  <testcase name="loadProfile loads user data and avatar" classname="com.carlosjimz87.wandertrack.ui.screens.profile.viewmodel.ProfileViewModelTest" time="0.004" />
+  <testcase name="loadProfile does nothing if user is null" classname="com.carlosjimz87.wandertrack.ui.screens.profile.viewmodel.ProfileViewModelTest" time="0.001" />
+  </testsuite><testsuite name="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-21T18:30:16" hostname="Carloss-Mac-mini-7.local" time="0.003">
+  <properties />
+  <testcase name="should not return city achievements when no cities visited" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.001" />
+  <testcase name="should return completed country achievement" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.0" />
+  <testcase name="should return empty list for no progress" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.0" />
+  <testcase name="should return first country achievement when 1 country visited" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.0" />
+  <testcase name="should return world percent achievements" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.001" />
+  <testcase name="should return city achievements" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.0" />
+  <testcase name="should not return city achievements when visited city count is negative" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.0" />
+  <testcase name="should return continent achievements" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.0" />
+  <testcase name="should return correct achievements for 10 countries visited" classname="com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest" time="0.001" />
+  </testsuite></testsuites>

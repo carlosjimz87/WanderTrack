@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.tooling.preview.Preview
@@ -73,3 +75,20 @@ internal fun MapLoadingSheet(modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 private fun MapErrorPreview() = WanderTrackTheme { MapDataStatus({}) }
+
+/**
+ * Opaque cover over the composed-but-not-ready map during opening. It also swallows gestures so the
+ * user cannot move a camera that is still being framed underneath.
+ */
+@Composable
+internal fun MapOpeningCover(sheetHeight: Dp) {
+    Box(Modifier.fillMaxSize().background(LocalAtlasColors.current.surfaceSunken).pointerInput(Unit) {
+        awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
+    }) {
+        MapLoadingOverlay(Modifier.fillMaxSize().padding(bottom = sheetHeight))
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MapOpeningCoverPreview() = WanderTrackTheme { MapOpeningCover(0.dp) }
