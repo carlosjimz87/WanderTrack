@@ -14,7 +14,26 @@ data class CountrySheetUiModel(
 data class CityRowUiModel(
     val name: String,
     val visited: Boolean,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )
+
+/** Filters only the visible rows; counts and map markers always use the complete country. */
+enum class CityFilter { All, Visited, NotYet }
+
+fun CountrySheetUiModel.citiesFor(filter: CityFilter): List<CityRowUiModel> = cities.filter {
+    when (filter) {
+        CityFilter.All -> true
+        CityFilter.Visited -> it.visited
+        CityFilter.NotYet -> !it.visited
+    }
+}
+
+val CountrySheetUiModel.visitedCityMarkers: List<CityRowUiModel>
+    get() = cities.filter {
+        it.visited && it.latitude?.let { lat -> lat.isFinite() && lat in -90.0..90.0 } == true &&
+            it.longitude?.let { lon -> lon.isFinite() && lon in -180.0..180.0 } == true
+    }
 
 /** Travel totals shown by the atlas summary while no country is selected. */
 data class AtlasSummaryUiModel(
@@ -55,4 +74,6 @@ internal fun atlasSummaryOf(
 private fun City.toRowUiModel() = CityRowUiModel(
     name = name,
     visited = visited,
+    latitude = latitude,
+    longitude = longitude,
 )

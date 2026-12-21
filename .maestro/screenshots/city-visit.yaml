@@ -10,10 +10,36 @@ appId: com.carlosjimz87.wandertrack
 - tapOn:
     point: "64%,47%"
 - extendedWaitUntil:
-    visible: "To Visit"
+    visible: "Been here"
     timeout: 30000
-- tapOn: "Show more"
+- tapOn: "See 10 cities"
 - assertVisible: "Kyiv"
 - tapOn: "Kyiv"
-- assertVisible: "Visited 1 cities."
+- assertVisible: "Hide cities"
+- assertVisible: "1 of 10 cities · Been here"
+- assertVisible: "All 10"
+- assertVisible: "Visited 1"
+- assertVisible: "Not yet 9"
 - takeScreenshot: wandertrack-city-visited
+- tapOn: "Not yet 9"
+- assertNotVisible: "Kyiv"
+- assertVisible: "Kharkiv"
+- takeScreenshot: wandertrack-cities-not-yet
+- tapOn: "Visited 1"
+- assertVisible: "Kyiv"
+- assertNotVisible: "Kharkiv"
+- takeScreenshot: wandertrack-cities-visited-filter
+- tapOn: "Kyiv"
+- assertVisible: "0 of 10 cities · Not yet"
+- assertVisible: "Visited 0"
+- assertVisible: "No cities in this filter"
+- tapOn: "Hide cities"
+- assertVisible: "See 10 cities"
+- assertNotVisible: "All 10"
+- assertNotVisible: "Kyiv"
+- takeScreenshot: wandertrack-cities-collapsed
+- tapOn: "See 10 cities"
+- assertVisible: "No cities in this filter"
+- tapOn: "All 10"
+- assertVisible: "Kyiv"
+- assertVisible: "Not yet 10"

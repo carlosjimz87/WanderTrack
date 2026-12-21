@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.ui.composables.map.MapTypography
 
 @Composable
 fun CityRow(
@@ -47,15 +49,16 @@ fun CityRow(
     ) {
         Text(
             text = cityName,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MapTypography.city,
+            modifier = Modifier.weight(1f).padding(end = 12.dp, top = 14.dp, bottom = 14.dp),
             color = atlasColors.textPrimary
         )
         Box(
             modifier = Modifier
-                .size(26.dp)
+                .size(24.dp)
                 .background(if (isVisited) atlasColors.travelVisited else Color.Transparent, CircleShape)
                 .then(
-                    if (isVisited) Modifier else Modifier.border(1.5.dp, atlasColors.textTertiary, CircleShape)
+                    if (isVisited) Modifier else Modifier.border(1.dp, atlasColors.textTertiary.copy(alpha = 0.6f), CircleShape)
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -64,7 +67,7 @@ fun CityRow(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onTertiary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -75,19 +78,19 @@ fun CityRow(
 @Preview(showBackground = true, backgroundColor = 0xFFF)
 @Composable
 fun CityRowActivePreview() {
-    CityRow(
+    WanderTrackTheme { CityRow(
         cityName = "Paris",
         isVisited = true,
         onToggle = { }
-    )
+    ) }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFF)
 @Composable
 fun CityRowPreview() {
-    CityRow(
+    WanderTrackTheme { CityRow(
         cityName = "Paris",
         isVisited = false,
         onToggle = { }
-    )
+    ) }
 }

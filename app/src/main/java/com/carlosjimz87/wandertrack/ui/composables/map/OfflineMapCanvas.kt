@@ -10,8 +10,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,24 +25,26 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.carlosjimz87.wandertrack.common.Constants
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
 import com.carlosjimz87.wandertrack.ui.preview.PreviewData
-import com.google.android.gms.maps.model.CameraPosition
+import com.carlosjimz87.wandertrack.ui.screens.map.model.CityRowUiModel
 import com.google.android.gms.maps.model.LatLng
 import kotlin.math.abs
 import kotlin.math.max
@@ -65,6 +65,8 @@ fun OfflineMapCanvas(
     selectedCountryCode: String? = null,
     onMapLoaded: () -> Unit = {},
     zoomControlsBottomPadding: Dp = 0.dp,
+    visitedCities: List<CityRowUiModel> = emptyList(),
+    showZoomControls: Boolean = true,
 ) {
     val context = LocalContext.current
     val isPreview = LocalInspectionMode.current
@@ -75,7 +77,8 @@ fun OfflineMapCanvas(
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var zoom by remember { mutableStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
-    var lastFocusedCountry by remember { mutableStateOf<String?>(null) }
+    val density = LocalDensity.current
+    val bottomInset = with(density) { zoomControlsBottomPadding.toPx() }
     val projectionScale = max(canvasSize.width / 360f, canvasSize.height / 180f)
     val latestOnMapClick by rememberUpdatedState(onMapClick)
     val latestOnUserMove by rememberUpdatedState(onUserMove)
@@ -88,7 +91,10 @@ fun OfflineMapCanvas(
         }
     }
 
-    LaunchedEffect(selectedCountryCode, canvasSize, countryBorders, projectionScale) {
+    val focusedViewport = remember(selectedCountryCode, canvasSize, countryBorders, bottomInset) {
+        countryBorders[selectedCountryCode]?.let { countryViewport(it, canvasSize, bottomInset) }
+    }
+    LaunchedEffect(selectedCountryCode, canvasSize, countryBorders, focusedViewport) {
         val selected = selectedCountryCode
         if (canvasSize.width == 0 || canvasSize.height == 0) return@LaunchedEffect
         if (selected == null) {
@@ -103,42 +109,17 @@ fun OfflineMapCanvas(
                 x = mapWidth * zoom / 2f - centerX * zoom,
                 y = mapHeight * zoom / 2f - centerY * zoom,
             )
-            lastFocusedCountry = null
             return@LaunchedEffect
         }
-        if (lastFocusedCountry == selected) return@LaunchedEffect
-        val points = countryBorders[selected]?.polygons?.maxByOrNull { ring ->
-            kotlin.math.abs(ring.zipWithNext().sumOf { (a, b) ->
-                a.longitude * b.latitude - b.longitude * a.latitude
-            })
-        }.orEmpty()
-        if (points.isEmpty()) return@LaunchedEffect
-        val minLon = points.minOf { it.longitude }
-        val maxLon = points.maxOf { it.longitude }
-        val minLat = points.minOf { it.latitude }
-        val maxLat = points.maxOf { it.latitude }
-        val base = projectionScale
-        val longitudeZoom = canvasSize.width * 0.62f / (max(2f, (maxLon - minLon).toFloat()) * base)
-        val latitudeZoom = canvasSize.height * 0.42f / (max(2f, (maxLat - minLat).toFloat()) * base)
-        val targetZoom = min(longitudeZoom, latitudeZoom).coerceIn(1f, 8f)
-        val centerX = ((minLon + maxLon) / 2.0 + 180.0).toFloat() * base
-        val centerY = (90.0 - (minLat + maxLat) / 2.0).toFloat() * base
-        val mapWidth = 360f * base
-        val mapHeight = 180f * base
-        if (lastFocusedCountry != null) {
-            animate(zoom, min(8f, max(targetZoom, zoom * 0.78f)), animationSpec = tween(220, easing = FastOutSlowInEasing)) { value, _ -> zoom = value }
-        }
-        val targetPan = Offset(
-            x = mapWidth * targetZoom / 2f - centerX * targetZoom,
-            y = mapHeight * targetZoom / 2f - centerY * targetZoom,
-        )
+        val target = focusedViewport ?: return@LaunchedEffect
+        val targetZoom = target.first
+        val targetPan = target.second
         val panStart = pan
         kotlinx.coroutines.coroutineScope {
             launch { animate(zoom, targetZoom, animationSpec = tween(620, easing = FastOutSlowInEasing)) { value, _ -> zoom = value } }
             launch { animate(panStart.x, targetPan.x, animationSpec = tween(620, easing = FastOutSlowInEasing)) { value, _ -> pan = pan.copy(x = value) } }
             launch { animate(panStart.y, targetPan.y, animationSpec = tween(620, easing = FastOutSlowInEasing)) { value, _ -> pan = pan.copy(y = value) } }
         }
-        lastFocusedCountry = selected
     }
 
     val landPaths = remember(landRings) { listOf(createWorldPathFromWorldRings(landRings)) }
@@ -151,11 +132,15 @@ fun OfflineMapCanvas(
     val atlasColors = LocalAtlasColors.current
     val ocean = atlasColors.mapSea
     val land = atlasColors.mapLand
-    // Thin paper-coloured borders keep neighbouring countries legible on a solid fill.
-    val border = atlasColors.surfaceRaised.copy(alpha = 0.85f)
+    val border = Color.White
     val visitedFill = atlasColors.mapVisited
     val selectedFill = atlasColors.focusRing.copy(alpha = 0.28f)
 
+    val markerImages = remember(visitedCities, density.density, density.fontScale, atlasColors) {
+        visitedCities.associateWith { city ->
+            cityMarkerBitmap(city.name, density.density, density.fontScale, atlasColors.textPrimary, atlasColors.surfaceRaised).asImageBitmap()
+        }
+    }
     Box(Modifier.fillMaxSize().background(ocean)) {
         Canvas(
             modifier = Modifier
@@ -189,11 +174,14 @@ fun OfflineMapCanvas(
             val baseScale = max(size.width / 360f, size.height / 180f)
             val worldWidth = 360f * baseScale
             val worldHeight = 180f * baseScale
-            val tx = (size.width - worldWidth * zoom) / 2f + pan.x
-            val ty = (size.height - worldHeight * zoom) / 2f + pan.y
+            // Layoutlib does not advance camera animations; render the same target viewport directly.
+            val renderZoom = if (isPreview) focusedViewport?.first ?: zoom else zoom
+            val renderPan = if (isPreview) focusedViewport?.second ?: pan else pan
+            val tx = (size.width - worldWidth * renderZoom) / 2f + renderPan.x
+            val ty = (size.height - worldHeight * renderZoom) / 2f + renderPan.y
             withTransform({
                 translate(tx, ty)
-                scale(baseScale * zoom, baseScale * zoom, Offset.Zero)
+                scale(baseScale * renderZoom, baseScale * renderZoom, Offset.Zero)
             }) {
                 landPaths.forEach { drawPath(it, land) }
                 drawPath(countryDrawPaths.unvisited, land)
@@ -202,12 +190,17 @@ fun OfflineMapCanvas(
                 drawPath(
                     countryDrawPaths.borders,
                     border,
-                    style = Stroke(width = 0.55f / (baseScale * zoom))
+                    style = Stroke(width = 0.75.dp.toPx() / (baseScale * renderZoom))
                 )
+            }
+            markerImages.forEach { (city, marker) ->
+                val x = (requireNotNull(city.longitude).toFloat() + 180f) * baseScale * renderZoom + tx
+                val y = (90f - requireNotNull(city.latitude).toFloat()) * baseScale * renderZoom + ty
+                drawImage(marker, topLeft = Offset(x - 5.dp.toPx(), y - marker.height / 2f))
             }
         }
 
-        MapZoomControls(
+        if (showZoomControls) MapZoomControls(
             onZoomIn = { zoom = (zoom * 1.25f).coerceAtMost(8f) },
             onZoomOut = { zoom = (zoom / 1.25f).coerceAtLeast(1f) },
             modifier = Modifier
@@ -223,6 +216,31 @@ fun OfflineMapCanvas(
             style = MaterialTheme.typography.labelSmall
         )
     }
+}
+
+/** Fits the selected polygon into the visible map above the country sheet. */
+private fun countryViewport(geometry: CountryGeometry, size: IntSize, bottomInset: Float): Pair<Float, Offset>? {
+    if (size.width == 0 || size.height == 0) return null
+    val points = geometry.polygons.maxByOrNull { ring ->
+        abs(ring.zipWithNext().sumOf { (a, b) -> a.longitude * b.latitude - b.longitude * a.latitude })
+    }.orEmpty()
+    if (points.isEmpty()) return null
+    val minLon = points.minOf { it.longitude }
+    val maxLon = points.maxOf { it.longitude }
+    val minLat = points.minOf { it.latitude }
+    val maxLat = points.maxOf { it.latitude }
+    val base = max(size.width / 360f, size.height / 180f)
+    val visibleHeight = (size.height - bottomInset).coerceAtLeast(size.height * 0.2f)
+    val zoom = min(
+        size.width * 0.72f / (max(2f, (maxLon - minLon).toFloat()) * base),
+        visibleHeight * 0.72f / (max(2f, (maxLat - minLat).toFloat()) * base),
+    ).coerceIn(1f, 8f)
+    val centerX = ((minLon + maxLon) / 2.0 + 180.0).toFloat() * base
+    val centerY = (90.0 - (minLat + maxLat) / 2.0).toFloat() * base
+    return zoom to Offset(
+        360f * base * zoom / 2f - centerX * zoom,
+        180f * base * zoom / 2f - centerY * zoom - bottomInset / 2f,
+    )
 }
 
 private data class CountryDrawPaths(

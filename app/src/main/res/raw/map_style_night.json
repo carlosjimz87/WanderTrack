@@ -1,5 +1,5 @@
 [
-  { "featureType": "administrative.country", "elementType": "geometry.stroke", "stylers": [ { "color": "#1B2131" } ] },
+  { "featureType": "administrative.country", "elementType": "geometry.stroke", "stylers": [ { "color": "#FFFFFF" } ] },
   { "featureType": "administrative.province", "elementType": "geometry", "stylers": [ { "visibility": "off" } ] },
   { "featureType": "landscape", "elementType": "geometry", "stylers": [ { "color": "#232A3A" } ] },
   { "featureType": "water", "elementType": "geometry", "stylers": [ { "color": "#0D1220" } ] },

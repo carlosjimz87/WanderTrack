@@ -1,0 +1,460 @@
+{
+  "collapsed-not-visited": {
+    "viewportDp": [
+      360.0,
+      800.0
+    ],
+    "densityDpi": 440,
+    "fontScale": 1.0,
+    "components": [
+      {
+        "name": "CountryBottomSheetContent",
+        "sizeDp": {
+          "width": 360.0,
+          "height": 235.27
+        }
+      },
+      {
+        "name": "VisitedButton",
+        "sizeDp": {
+          "width": 156.0,
+          "height": 52.0
+        }
+      }
+    ]
+  },
+  "expanded-light": {
+    "viewportDp": [
+      360.0,
+      800.0
+    ],
+    "densityDpi": 440,
+    "fontScale": 1.0,
+    "components": [
+      {
+        "name": "CountryBottomSheetContent",
+        "sizeDp": {
+          "width": 360.0,
+          "height": 526.55
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "VisitedButton",
+        "sizeDp": {
+          "width": 156.0,
+          "height": 52.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 64.73,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 85.82,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 87.27,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      }
+    ]
+  },
+  "expanded-dark": {
+    "viewportDp": [
+      360.0,
+      800.0
+    ],
+    "densityDpi": 440,
+    "fontScale": 1.0,
+    "components": [
+      {
+        "name": "CountryBottomSheetContent",
+        "sizeDp": {
+          "width": 360.0,
+          "height": 526.55
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "VisitedButton",
+        "sizeDp": {
+          "width": 156.0,
+          "height": 52.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 64.73,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 85.82,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 87.27,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      }
+    ]
+  },
+  "filter-visited": {
+    "viewportDp": [
+      360.0,
+      800.0
+    ],
+    "densityDpi": 440,
+    "fontScale": 1.0,
+    "components": [
+      {
+        "name": "CountryBottomSheetContent",
+        "sizeDp": {
+          "width": 360.0,
+          "height": 348.36
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "VisitedButton",
+        "sizeDp": {
+          "width": 156.0,
+          "height": 52.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 64.73,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 85.82,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 87.27,
+          "height": 32.0
+        }
+      }
+    ]
+  },
+  "filter-not-yet": {
+    "viewportDp": [
+      360.0,
+      800.0
+    ],
+    "densityDpi": 440,
+    "fontScale": 1.0,
+    "components": [
+      {
+        "name": "CountryBottomSheetContent",
+        "sizeDp": {
+          "width": 360.0,
+          "height": 526.55
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "CityRow",
+        "sizeDp": {
+          "width": 288.0,
+          "height": 56.0
+        }
+      },
+      {
+        "name": "VisitedButton",
+        "sizeDp": {
+          "width": 156.0,
+          "height": 52.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 64.73,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 85.82,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 87.27,
+          "height": 32.0
+        }
+      }
+    ]
+  },
+  "collapsed-visited-dark": {
+    "viewportDp": [
+      360.0,
+      800.0
+    ],
+    "densityDpi": 440,
+    "fontScale": 1.0,
+    "components": [
+      {
+        "name": "CountryBottomSheetContent",
+        "sizeDp": {
+          "width": 360.0,
+          "height": 235.27
+        }
+      },
+      {
+        "name": "VisitedButton",
+        "sizeDp": {
+          "width": 156.0,
+          "height": 52.0
+        }
+      }
+    ]
+  },
+  "large-text": {
+    "viewportDp": [
+      320.0,
+      480.0
+    ],
+    "densityDpi": 440,
+    "fontScale": 2.0,
+    "components": [
+      {
+        "name": "CountryBottomSheetContent",
+        "sizeDp": {
+          "width": 320.0,
+          "height": 302.55
+        }
+      },
+      {
+        "name": "VisitedButton",
+        "sizeDp": {
+          "width": 136.0,
+          "height": 97.09
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 95.64,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 136.36,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 139.64,
+          "height": 32.0
+        }
+      }
+    ]
+  },
+  "empty": {
+    "viewportDp": [
+      360.0,
+      800.0
+    ],
+    "densityDpi": 440,
+    "fontScale": 1.0,
+    "components": [
+      {
+        "name": "CountryBottomSheetContent",
+        "sizeDp": {
+          "width": 360.0,
+          "height": 300.0
+        }
+      },
+      {
+        "name": "VisitedButton",
+        "sizeDp": {
+          "width": 156.0,
+          "height": 52.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 59.27,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 86.18,
+          "height": 32.0
+        }
+      },
+      {
+        "name": "FilterChip",
+        "sizeDp": {
+          "width": 87.64,
+          "height": 32.0
+        }
+      }
+    ]
+  }
+}
