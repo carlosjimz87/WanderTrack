@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -23,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.carlosjimz87.wandertrack.BuildConfig
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.common.SetBottomBarColor
+import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.ui.composables.auth.LoginScreenContent
 import com.carlosjimz87.wandertrack.ui.composables.auth.MessageDialog
@@ -100,7 +102,10 @@ fun LoginScreen(
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = LocalAtlasColors.current.canvas
+    ) { innerPadding ->
 
         LoginScreenContent(
             email = emailState.value,
@@ -140,7 +145,7 @@ fun LoginScreen(
             onBack = onBack,
             showResendButton = uiState.showResendButton,
             isLoading = uiState.isLoading,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
         )
     }
 
@@ -154,9 +159,9 @@ fun LoginScreen(
 @Composable
 internal fun LoginScreenPreview() {
     WanderTrackTheme {
-        Scaffold { padding ->
+        Scaffold(containerColor = LocalAtlasColors.current.canvas) { padding ->
             LoginScreenContent(
-                modifier = Modifier.padding(padding),
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 email = "traveler@example.test",
                 password = "preview-password",
                 onEmailChange = {},
