@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.carlosjimz87.wandertrack.BuildConfig
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
@@ -36,12 +38,14 @@ import com.carlosjimz87.wandertrack.ui.screens.map.model.CityFilter
 import com.carlosjimz87.wandertrack.ui.screens.map.model.visitedCityMarkers
 import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
 import com.carlosjimz87.wandertrack.ui.screens.map.state.toScreenUiState
+import com.carlosjimz87.wandertrack.ui.screens.map.state.initialMapBounds
 import com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModel
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.CameraPositionState
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -81,6 +85,9 @@ internal fun MapScreenContent(
     onUndoRemoval: (Long) -> Unit = {},
     onDismissRemoval: (Long) -> Unit = {},
     onDismissVisitError: () -> Unit = {},
+    cameraPositionState: CameraPositionState = rememberCameraPositionState {
+        position = uiState.lastCameraPosition ?: CameraPosition.fromLatLngZoom(LatLng(0.0, 0.0), 2f)
+    },
 ) {
     val colors = LocalAtlasColors.current
     var citiesExpanded by rememberSaveable(uiState.selectedCountry?.code) { mutableStateOf(initiallyExpandedCities) }
@@ -89,21 +96,16 @@ internal fun MapScreenContent(
     val density = LocalDensity.current
     var sheetHeight by remember { mutableStateOf(260.dp) }
     var headerHeight by remember { mutableStateOf(80.dp) }
-    val cameraPositionState = rememberCameraPositionState {
-        position = uiState.lastCameraPosition ?: CameraPosition.fromLatLngZoom(LatLng(0.0, 0.0), 2f)
+    // Opening ends only when data is loaded AND the canvas reports its initial viewport rendered
+    // and framed. The canvas stays composed under the cover; each data load starts a new cycle.
+    val localMap = BuildConfig.OFFLINE_MAP || isPreview
+    var isMapLoaded by remember(uiState.isLoading) { mutableStateOf(localMap) }
+    val coverMap = uiState.isLoading || !isMapLoaded
+    val initialBounds = remember(uiState.isLoading, uiState.selectedCountry?.code,
+        uiState.countryBorders, uiState.visitedCountryCodes) {
+        if (uiState.isLoading) null else uiState.initialMapBounds()
     }
-    var hasCenteredOnVisited by remember { mutableStateOf(false) }
-    // CameraUpdateFactory throws until Maps is initialized; camera updates wait for the loaded map.
-    // The canvas leaves composition while loading, so each load cycle waits for a new callback.
-    var isMapLoaded by remember(uiState.isLoading) { mutableStateOf(false) }
-    LaunchedEffect(uiState.isLoading, uiState.visitedUnionBounds, isMapLoaded) {
-        if (BuildConfig.OFFLINE_MAP || isPreview || uiState.isLoading || !isMapLoaded || hasCenteredOnVisited) return@LaunchedEffect
-        if (uiState.visitedCountryCodes.isNotEmpty() && uiState.visitedUnionBounds == null) return@LaunchedEffect
-        hasCenteredOnVisited = true
-        if (uiState.selectedCountry == null) uiState.visitedUnionBounds?.let {
-            cameraPositionState.move(CameraUpdateFactory.newLatLngBounds(it, 100))
-        }
-    }
+    var lastFramedSelection by remember { mutableStateOf<MapSelectionFrame?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val removedMessage = uiState.removal?.let { stringResource(R.string.map_country_removed, it.name) }
     val undoLabel = stringResource(R.string.map_undo)
@@ -128,8 +130,11 @@ internal fun MapScreenContent(
         val cameraInset = if (uiState.selectedCountry != null) {
             if (citiesExpanded) maximumSheetHeight else minOf(280.dp, maximumSheetHeight)
         } else 0.dp
-        LaunchedEffect(uiState.selectedCountry?.code, uiState.selectionRequest, citiesExpanded, cameraInset, isMapLoaded) {
+        val selectionFrame = MapSelectionFrame(uiState.selectedCountry?.code, uiState.selectionRequest, citiesExpanded, cameraInset)
+        LaunchedEffect(selectionFrame, isMapLoaded) {
             if (BuildConfig.OFFLINE_MAP || isPreview || !isMapLoaded) return@LaunchedEffect
+            if (lastFramedSelection == selectionFrame) return@LaunchedEffect
+            lastFramedSelection = selectionFrame
             val country = uiState.selectedCountry ?: return@LaunchedEffect
             val points = uiState.countryBorders[country.code]?.polygons?.flatten().orEmpty()
             if (points.isNotEmpty()) {
@@ -137,23 +142,34 @@ internal fun MapScreenContent(
                 cameraPositionState.animate(CameraUpdateFactory.newLatLngBounds(bounds, 100))
             }
         }
-        if (uiState.isLoading) {
-            MapLoadingOverlay(Modifier.fillMaxSize().padding(bottom = sheetHeight))
-        } else MapCanvas(
-            visitedCountryCodes = uiState.visitedCountryCodes, countryBorders = uiState.countryBorders,
-            cameraPositionState = cameraPositionState, onMapClick = onMapClick, onMapLoaded = { isMapLoaded = true },
-            onUserMove = { onUserMove(cameraPositionState.position) }, isSameCountrySelected = isSameCountrySelected,
-            selectedCountryCode = uiState.selectedCountry?.code, sheetPeekHeight = sheetHeight,
-            cameraBottomInset = cameraInset, selectionRequest = uiState.selectionRequest,
-            visitedCities = uiState.selectedCountry?.visitedCityMarkers.orEmpty(),
-            showZoomControls = !citiesExpanded && maxHeight - sheetHeight > headerHeight + 100.dp,
-        )
+        val showZoomControls = !citiesExpanded && maxHeight - sheetHeight > headerHeight + 100.dp
+        if (!uiState.isLoading) {
+            Box(if (coverMap) Modifier.clearAndSetSemantics {} else Modifier.testTag("map-ready")) {
+                MapCanvas(
+                    visitedCountryCodes = uiState.visitedCountryCodes, countryBorders = uiState.countryBorders,
+                    cameraPositionState = cameraPositionState, onMapClick = onMapClick,
+                    onMapLoaded = {
+                        // The initial framing already covers the current selection: no second animation.
+                        lastFramedSelection = selectionFrame
+                        isMapLoaded = true
+                    },
+                    initialBounds = initialBounds,
+                    onUserMove = { if (isMapLoaded) onUserMove(cameraPositionState.position) },
+                    isSameCountrySelected = isSameCountrySelected,
+                    selectedCountryCode = uiState.selectedCountry?.code, sheetPeekHeight = sheetHeight,
+                    cameraBottomInset = cameraInset, selectionRequest = uiState.selectionRequest,
+                    visitedCities = uiState.selectedCountry?.visitedCityMarkers.orEmpty(),
+                    showZoomControls = showZoomControls,
+                )
+            }
+        }
+        if (coverMap) MapOpeningCover(sheetHeight)
 
         val sheetModifier = Modifier.align(Alignment.BottomCenter).onSizeChanged {
             sheetHeight = with(density) { it.height.toDp() }
         }
         when {
-            uiState.isLoading -> MapLoadingSheet(sheetModifier)
+            coverMap -> MapLoadingSheet(sheetModifier)
             uiState.selectedCountry != null -> {
                 val country = uiState.selectedCountry
                 CountryBottomSheetContent(
@@ -168,7 +184,7 @@ internal fun MapScreenContent(
             else -> AtlasSummarySheet(uiState.atlasSummary, sheetModifier)
         }
 
-        if (!citiesExpanded || uiState.isLoading) Column(
+        if (!citiesExpanded || coverMap) Column(
             Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged {
                 // Search results overlay the map; only persistent chrome constrains the compact sheet.
                 if (uiState.searchQuery.isBlank()) headerHeight = with(density) { it.height.toDp() }
@@ -252,3 +268,11 @@ internal class MapPreviewStates : PreviewParameterProvider<MapScreenUiState> {
         MapScreenUiState(isLoading = false),
     )
 }
+
+/** Only explicit selection/expansion changes own post-opening camera framing. */
+private data class MapSelectionFrame(
+    val countryCode: String?,
+    val request: Long,
+    val expanded: Boolean,
+    val inset: Dp,
+)

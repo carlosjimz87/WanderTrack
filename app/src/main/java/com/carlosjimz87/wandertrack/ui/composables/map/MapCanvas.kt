@@ -15,6 +15,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -39,9 +40,12 @@ import com.carlosjimz87.wandertrack.ui.screens.map.model.CityRowUiModel
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapEffect
+import com.google.maps.android.compose.MapsComposeExperimentalApi
 import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
@@ -49,8 +53,10 @@ import com.google.maps.android.compose.Polygon
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import org.koin.compose.getKoin
 
+@OptIn(MapsComposeExperimentalApi::class)
 @Composable
 fun MapCanvas(
     visitedCountryCodes: Set<String>,
@@ -66,6 +72,7 @@ fun MapCanvas(
     showZoomControls: Boolean = true,
     cameraBottomInset: Dp = sheetPeekHeight,
     selectionRequest: Long = 0,
+    initialBounds: LatLngBounds? = null,
 ) {
     val atlasColors = LocalAtlasColors.current
     // Android Studio cannot initialize Google Maps or Koin; show the same local atlas
@@ -135,6 +142,8 @@ fun MapCanvas(
 
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    var initialViewportReady by remember { mutableStateOf(false) }
+    val latestOnMapLoaded by rememberUpdatedState(onMapLoaded)
     Box(Modifier.fillMaxSize()) {
         GoogleMap(
             modifier = Modifier
@@ -156,13 +165,35 @@ fun MapCanvas(
                 zoomControlsEnabled = false,
                 mapToolbarEnabled = false
             ),
-            onMapLoaded = onMapLoaded,
             onMapClick = { latLng ->
                 // Pequeña optimización: evita recalcular si ya está seleccionado el mismo país
                 if (isSameCountrySelected(latLng)) return@GoogleMap
                 onMapClick(latLng)
             }
         ) {
+            // Own only the loaded listener; Compose retains its camera/gesture listeners.
+            // Reframing while opening cancels the old wait. After ready this is a latch:
+            // visits and filters must never reposition the user's camera.
+            MapEffect(initialBounds, cameraBottomInset) { map ->
+                if (!initialViewportReady) {
+                    // Without render confirmation (e.g. no connectivity) the map is still framed and
+                    // revealed rather than keeping the opening blocked; tiles keep loading as before.
+                    prepareInitialMapViewport(
+                        awaitRendered = { map.awaitRendered() },
+                        positionCamera = if (initialBounds == null) null else suspend {
+                            cameraPositionState.move(CameraUpdateFactory.newLatLngBounds(initialBounds, 100))
+                            val target = map.cameraPosition
+                            // Compose updates rawPosition from the SDK idle callback for move().
+                            // A no-op move already at this position also completes immediately.
+                            snapshotFlow { cameraPositionState.position == target && !cameraPositionState.isMoving }
+                                .first { it }
+                            Unit
+                        },
+                    )
+                    initialViewportReady = true
+                    latestOnMapLoaded()
+                }
+            }
             // Países visitados
             visitedPolygons.forEach { polygon ->
                 Polygon(
