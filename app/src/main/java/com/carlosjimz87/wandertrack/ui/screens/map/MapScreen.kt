@@ -41,6 +41,7 @@ import com.carlosjimz87.wandertrack.ui.composables.map.AtlasSummarySheet
 import com.carlosjimz87.wandertrack.ui.composables.map.MapCanvas
 import com.carlosjimz87.wandertrack.ui.composables.map.MapDataStatus
 import com.carlosjimz87.wandertrack.ui.composables.map.MapSearchField
+import com.carlosjimz87.wandertrack.ui.composables.map.MapSelectionSummary
 import com.carlosjimz87.wandertrack.ui.composables.map.ProfileIconButton
 import com.carlosjimz87.wandertrack.ui.preview.PreviewData
 import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
@@ -191,7 +192,14 @@ internal fun MapScreenContent(
                         .padding(start = 16.dp, end = 16.dp, top = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    MapSearchField(modifier = Modifier.weight(1f))
+                    if (uiState.selectedCountry != null) {
+                        MapSelectionSummary(
+                            visitedCitiesCount = uiState.visitedCitiesCount,
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else {
+                        MapSearchField(modifier = Modifier.weight(1f))
+                    }
                     Spacer(Modifier.width(12.dp))
                     ProfileIconButton(onClick = onProfileClick)
                 }
