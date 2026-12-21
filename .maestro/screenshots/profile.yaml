@@ -11,9 +11,9 @@ appId: com.carlosjimz87.wandertrack
 - extendedWaitUntil:
     visible: "Demo Traveler"
     timeout: 30000
-- assertVisible: "Stats"
+- assertVisible: "countries"
 - assertVisible: "Back"
-- assertVisible: "Achievements"
+- assertVisible: "Stamps"
 - takeScreenshot: wandertrack-profile
 - scrollUntilVisible:
     element:

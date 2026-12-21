@@ -1,111 +1,61 @@
 package com.carlosjimz87.wandertrack.ui.composables.profile
 
-
 import android.widget.Toast
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.carlosjimz87.wandertrack.ui.screens.profile.state.AchievementUiModel
-import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
+import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 
 @Composable
-fun AchievementItem(achievement: AchievementUiModel) {
+internal fun AchievementItem(stamp: ProfileStamp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val atlasColors = LocalAtlasColors.current
-
+    val colors = LocalAtlasColors.current
+    val label = stamp.artwork?.let { stringResource(it.label) } ?: stamp.achievement!!.description
+    val description = stamp.achievement?.description ?: stamp.artwork!!.description
+    val state = stringResource(if (stamp.earned) R.string.profile_stamp_earned else R.string.profile_stamp_unearned)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button) {
-                Toast.makeText(context, achievement.description, Toast.LENGTH_SHORT).show()
-            }
-            .padding(4.dp)
+        modifier = modifier.clickable(role = Role.Button) {
+            Toast.makeText(context, description, Toast.LENGTH_SHORT).show()
+        }.semantics(mergeDescendants = true) { stateDescription = state }
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .background(atlasColors.surfaceRaised, CircleShape)
-                .border(1.5.dp, atlasColors.travelVisited, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(54.dp)
-                    .border(1.dp, atlasColors.travelVisited.copy(alpha = 0.55f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = achievement.title,
-                    fontSize = 18.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Clip,
-                    color = atlasColors.travelVisited
-                )
-            }
-        }
-        Text(
-            text = achievement.description,
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            color = atlasColors.textPrimary,
-            modifier = Modifier.padding(top = 8.dp)
+        Icon(
+            painterResource(stamp.artwork?.drawable ?: R.drawable.stamp_generic),
+            contentDescription = null,
+            tint = if (stamp.earned) colors.travelVisited else colors.textTertiary,
+            modifier = Modifier.size(72.dp),
         )
+        Text(label, style = ProfileTypography.stampLabel, textAlign = TextAlign.Center,
+            color = colors.textPrimary, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
     }
 }
 
-
-@Preview(
-    name = "AchievementItem Light",
-    showBackground = true,
-    backgroundColor = 0xFFF5F5F5
-)
+@Preview(name = "Stamp earned", showBackground = true, widthDp = 88)
 @Composable
-fun AchievementItemPreviewLight() {
-    WanderTrackTheme {
-        AchievementItem(
-            achievement = AchievementUiModel(
-                title = "✅",
-                description = "Completed your first trip!"
-            )
-        )
-    }
+private fun AchievementItemPreview() {
+    WanderTrackTheme { AchievementItem(profileStamps(ProfileDesignFixture.achievements).first()) }
 }
 
-@Preview(
-    name = "AchievementItem Dark",
-    showBackground = true,
-    backgroundColor = 0xFF121212,
-    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
-)
+@Preview(name = "Stamp not yet earned", showBackground = true, widthDp = 88)
 @Composable
-fun AchievementItemPreviewDark() {
-    WanderTrackTheme {
-        AchievementItem(
-            achievement = AchievementUiModel(
-                title = "✅",
-                description = "Completed your first trip!"
-            )
-        )
-    }
+private fun AchievementItemUnearnedPreview() {
+    WanderTrackTheme { AchievementItem(profileStamps(emptyList()).first()) }
 }

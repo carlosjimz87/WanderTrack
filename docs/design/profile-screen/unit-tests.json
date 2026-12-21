@@ -1,0 +1,121 @@
+[
+  {
+    "name": "AuthViewModelTest",
+    "tests": "10",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.common.ExtensionsTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.data.repo.AtomicCountryVisitsTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.data.repo.AuthRepositoryTest",
+    "tests": "13",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.data.repo.FirestoreRepositoryTest",
+    "tests": "20",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.data.repo.MapRepositoryImplTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.data.repo.SessionManagerTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.composables.auth.SignUpPasswordRequirementsTest",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.composables.map.InitialMapViewportTest",
+    "tests": "12",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.composables.profile.ProfileStampsTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModelTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.screens.map.state.InitialMapBoundsTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiStateTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModelTest",
+    "tests": "17",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.screens.profile.state.ProfileScreenUiStateTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.ui.screens.profile.viewmodel.ProfileViewModelTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.carlosjimz87.wandertrack.utils.AchievementsCalculatorTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  }
+]

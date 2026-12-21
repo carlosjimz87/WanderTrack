@@ -1,51 +1,50 @@
 package com.carlosjimz87.wandertrack.ui.composables.profile
 
-import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.carlosjimz87.wandertrack.R
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
-import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
-import com.carlosjimz87.wandertrack.ui.screens.profile.state.AchievementUiModel
 import com.carlosjimz87.wandertrack.ui.screens.profile.state.ProfileScreenUiState
 
 @Composable
@@ -55,245 +54,118 @@ fun ProfileScreenContent(
     onBack: () -> Unit,
     onEditProfile: () -> Unit,
     onLogout: () -> Unit,
-    onDeleteAccountClick: () -> Unit
+    onDeleteAccountClick: () -> Unit,
+    scrollState: ScrollState = rememberScrollState(),
 ) {
-    val atlasColors = LocalAtlasColors.current
+    val colors = LocalAtlasColors.current
+    val fontScale = LocalDensity.current.fontScale
+    val stamps = remember(profile.achievements) { profileStamps(profile.achievements) }
 
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .background(atlasColors.canvas)
+        modifier.fillMaxSize().background(colors.canvas)
             .padding(WindowInsets.systemBars.asPaddingValues())
-            .padding(horizontal = 20.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp)
     ) {
-        val avatarSize = (maxWidth * 0.18f).coerceIn(64.dp, 80.dp)
-        val compactWidth = maxWidth < 400.dp
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back),
-                        tint = atlasColors.textPrimary
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.profile),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = atlasColors.textPrimary
-                )
+        // One scroll owner: every stamp and the account actions remain reachable at any text size.
+        val columns = (maxWidth / (76.dp * fontScale.coerceAtLeast(1f))).toInt().coerceIn(2, 4)
+        Column(Modifier.fillMaxWidth().verticalScroll(scrollState).padding(top = 20.dp, bottom = 24.dp)) {
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp).offset(x = (-12).dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = colors.textPrimary)
             }
-
-            Spacer(Modifier.height(16.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                ProfileAvatar(size = avatarSize, url = profile.avatarUrl)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = profile.username,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = atlasColors.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = onEditProfile,
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier.height(40.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.edit_profile))
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(28.dp))
-            Text(
-                text = stringResource(R.string.stats),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = atlasColors.textPrimary
-            )
-            Spacer(Modifier.height(12.dp))
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = atlasColors.surfaceRaised
-            ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = profile.countriesVisited.toString(),
-                            style = MaterialTheme.typography.displayMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = atlasColors.textPrimary
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.countries),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = atlasColors.textPrimary,
-                            modifier = Modifier.padding(bottom = 5.dp)
-                        )
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    LinearProgressIndicator(
-                        progress = { profile.worldPercent.coerceIn(0, 100) / 100f },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = atlasColors.travelVisited,
-                        trackColor = atlasColors.surfaceSunken
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "${profile.worldPercent}%",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = atlasColors.textSecondary
-                        )
-                        Text(
-                            text = stringResource(R.string.world),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = atlasColors.textSecondary
-                        )
-                    }
-                }
-            }
-
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatItem(
-                    value = profile.citiesVisited.toString(),
-                    label = stringResource(R.string.cities),
-                    modifier = Modifier.weight(1f)
-                )
-                StatItem(
-                    value = profile.continentsVisited.toString(),
-                    label = stringResource(R.string.continents),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(Modifier.height(28.dp))
-            Text(
-                text = stringResource(R.string.achievements),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = if (compactWidth) 32.sp else MaterialTheme.typography.titleLarge.fontSize
-                ),
-                fontWeight = FontWeight.SemiBold,
-                color = atlasColors.textPrimary,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(12.dp))
-
-            if (profile.achievements.isNotEmpty()) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
+            Column(Modifier.padding(horizontal = 4.dp)) {
+                ProfileAvatar(size = 80.dp, url = profile.avatarUrl)
+                Spacer(Modifier.height(4.dp))
+                Text(profile.username, style = ProfileTypography.name, color = colors.textPrimary,
+                    modifier = Modifier.semantics { heading() }.testTag("profile-name"))
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(
+                    onClick = onEditProfile,
+                    modifier = Modifier.padding(start = 2.dp).defaultMinSize(minHeight = 36.dp),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.dp, colors.textTertiary.copy(alpha = 0.3f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textPrimary),
+                    contentPadding = PaddingValues(horizontal = 15.dp, vertical = 6.dp),
                 ) {
-                    items(profile.achievements) { achievement ->
-                        AchievementItem(achievement)
-                    }
+                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.edit_profile), style = ProfileTypography.edit)
+                }
+            }
+            Spacer(Modifier.height(17.dp))
+            ProfileCountrySummary(profile)
+            Spacer(Modifier.height(12.dp))
+            if (fontScale > 1.3f) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatItem(profile.citiesVisited.toString(), stringResource(R.string.profile_cities), Modifier.fillMaxWidth())
+                    StatItem(profile.continentsVisited.toString(), stringResource(R.string.profile_continents),
+                        Modifier.fillMaxWidth(), metadata = stringResource(R.string.profile_continents_metadata))
                 }
             } else {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = atlasColors.surfaceRaised
-                ) {
-                    Text(
-                        text = stringResource(R.string.no_achievements_yet),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = atlasColors.textSecondary,
-                        modifier = Modifier.padding(16.dp)
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatItem(profile.citiesVisited.toString(), stringResource(R.string.profile_cities), Modifier.weight(1f))
+                    StatItem(profile.continentsVisited.toString(), stringResource(R.string.profile_continents),
+                        Modifier.weight(1f), metadata = stringResource(R.string.profile_continents_metadata))
                 }
             }
-
             Spacer(Modifier.height(28.dp))
-            ProfileButtons(
-                onLogoutClick = onLogout,
-                onDeleteAccountClick = onDeleteAccountClick,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.profile_stamps), style = ProfileTypography.section,
+                    color = colors.textPrimary, modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() })
+                Text(stringResource(R.string.profile_earned_count, profile.achievements.size),
+                    style = ProfileTypography.earnedCount, color = colors.textSecondary)
+            }
             Spacer(Modifier.height(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                stamps.chunked(columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { stamp ->
+                            AchievementItem(stamp, Modifier.weight(1f))
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            ProfileButtons(onLogoutClick = onLogout, onDeleteAccountClick = onDeleteAccountClick,
+                modifier = Modifier.fillMaxWidth())
         }
     }
 }
 
-@Preview(name = "Atlas profile", showBackground = true)
 @Composable
-private fun ProfileScreenPreview() {
-    WanderTrackTheme {
-        ProfileScreenContent(
-            profile = previewProfile(),
-            onBack = {},
-            onEditProfile = {},
-            onLogout = {},
-            onDeleteAccountClick = {}
-        )
+private fun ProfileCountrySummary(profile: ProfileScreenUiState) {
+    val colors = LocalAtlasColors.current
+    val percent = profile.worldPercent.coerceIn(0, 100)
+    Surface(Modifier.fillMaxWidth().testTag("profile-countries"), shape = RoundedCornerShape(20.dp), color = colors.surfaceRaised) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 20.dp)) {
+            if (LocalDensity.current.fontScale > 1.3f) {
+                Column {
+                    ProfileNumber(profile.countriesVisited.toString(), style = ProfileTypography.countryTotal)
+                    Text(stringResource(R.string.profile_countries), style = ProfileTypography.countryLabel, color = colors.textPrimary)
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ProfileNumber(profile.countriesVisited.toString(), style = ProfileTypography.countryTotal,
+                        modifier = Modifier.alignByBaseline())
+                    Text(stringResource(R.string.profile_countries), style = ProfileTypography.countryLabel, color = colors.textPrimary,
+                        modifier = Modifier.alignByBaseline())
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { percent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp),
+                color = colors.travelVisited, trackColor = colors.surfaceSunken,
+                gapSize = 0.dp, drawStopIndicator = {},
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.profile_world_percent, percent), style = ProfileTypography.metadata,
+                    color = colors.textSecondary, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.profile_percent_remaining, 100 - percent), style = ProfileTypography.metadata,
+                    color = colors.textSecondary)
+            }
+        }
     }
 }
-
-@Preview(
-    name = "Atlas profile · dark",
-    showBackground = true,
-    uiMode = Configuration.UI_MODE_NIGHT_YES
-)
-@Composable
-private fun ProfileScreenDarkPreview() {
-    WanderTrackTheme {
-        ProfileScreenContent(
-            profile = previewProfile(),
-            onBack = {},
-            onEditProfile = {},
-            onLogout = {},
-            onDeleteAccountClick = {}
-        )
-    }
-}
-
-private fun previewProfile() = ProfileScreenUiState(
-    username = "Explorer123",
-    countriesVisited = 13,
-    citiesVisited = 20,
-    continentsVisited = 4,
-    worldPercent = 7,
-    achievements = listOf(
-        AchievementUiModel("🚩", "First country visited"),
-        AchievementUiModel("5️⃣", "5 countries reached"),
-        AchievementUiModel("🔟", "10 countries reached"),
-        AchievementUiModel("🌍", "20 countries reached"),
-        AchievementUiModel("🎯", "Completed a country"),
-        AchievementUiModel("🏙️", "First city visited"),
-        AchievementUiModel("🔟🏙️", "10 cities reached"),
-        AchievementUiModel("🏙️⭐", "50 cities explored"),
-        AchievementUiModel("🌎", "Visited all continents")
-    )
-)
