@@ -53,7 +53,6 @@ val appModule = module {
             getCountriesUseCase = get(),
             getCountryGeometriesUseCase = get(),
             updateCountryVisitedUseCase = get(),
-            updateCityVisitedUseCase = get(),
             mapRepo = get(),
         )
     }

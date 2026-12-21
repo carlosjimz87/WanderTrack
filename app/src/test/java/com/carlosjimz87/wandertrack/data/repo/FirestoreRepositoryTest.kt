@@ -290,4 +290,33 @@ class FirestoreRepositoryTest {
         val visits = repo.fetchUserVisits(userId)
         assertTrue(visits.countryCodes.isEmpty())
     }
+    @Test
+    fun `atomic unmark can retain city visits across reload and undo profile totals`() = runTest {
+        repo.seedVisited("u", setOf("IT", "US"), mapOf("IT" to setOf("Rome", "Milan")))
+        repo.updateCountryAndCities("u", "IT", false, null)
+        val italy = repo.fetchAllCountries("u").first { it.code == "IT" }
+        assertFalse(italy.visited)
+        assertTrue(italy.cities.all { it.visited })
+        assertEquals(1, repo.fetchUserProfile("u")!!.countriesVisited)
+        assertEquals(2, repo.fetchUserProfile("u")!!.citiesVisited)
+        repo.updateCountryAndCities("u", "IT", true, null)
+        assertEquals(setOf("IT", "US"), repo.fetchUserVisits("u").countryCodes)
+        assertEquals(setOf("Rome", "Milan"), repo.fetchUserVisits("u").cities["IT"])
+        assertEquals(2, repo.fetchUserProfile("u")!!.countriesVisited)
+    }
+
+    @Test
+    fun `atomic clear and undo restore cities and derived totals`() = runTest {
+        repo.seedVisited("u", setOf("IT", "US"), mapOf("IT" to setOf("Rome", "Milan")))
+        val before = repo.fetchUserVisits("u")
+        val profile = repo.fetchUserProfile("u")
+        repo.updateCountryAndCities("u", "IT", false, emptySet())
+        assertEquals(setOf("US"), repo.fetchUserVisits("u").countryCodes)
+        assertTrue(repo.fetchUserVisits("u").cities["IT"].orEmpty().isEmpty())
+        assertEquals(0, repo.fetchUserProfile("u")!!.citiesVisited)
+        repo.updateCountryAndCities("u", "IT", true, before.cities["IT"])
+        assertEquals(before, repo.fetchUserVisits("u"))
+        assertEquals(profile, repo.fetchUserProfile("u"))
+    }
+
 }

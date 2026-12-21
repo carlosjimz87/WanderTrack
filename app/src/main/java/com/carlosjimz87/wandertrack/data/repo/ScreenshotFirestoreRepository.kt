@@ -36,6 +36,14 @@ class ScreenshotFirestoreRepository(context: Context) : FirestoreRepository {
         }
     }
 
+    override suspend fun updateCountryAndCities(userId: String, code: String, visited: Boolean, cities: Set<String>?) {
+        if (visited) visitedCountries.add(code) else visitedCountries.remove(code)
+        if (cities != null) {
+            if (cities.isEmpty()) visitedCities.remove(code)
+            else visitedCities[code] = cities.toMutableSet()
+        }
+    }
+
     override suspend fun updateCityVisited(userId: String, countryCode: String, cityName: String, visited: Boolean) {
         val cities = visitedCities.getOrPut(countryCode) { mutableSetOf() }
         if (visited) cities.add(cityName) else cities.remove(cityName)

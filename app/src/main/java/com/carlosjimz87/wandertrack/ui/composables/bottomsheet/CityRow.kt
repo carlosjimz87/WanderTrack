@@ -31,7 +31,8 @@ import com.carlosjimz87.wandertrack.ui.composables.map.MapTypography
 fun CityRow(
     cityName: String,
     isVisited: Boolean,
-    onToggle: () -> Unit
+    onToggle: () -> Unit,
+    enabled: Boolean = true,
 ) {
     val atlasColors = LocalAtlasColors.current
     Row(
@@ -40,6 +41,7 @@ fun CityRow(
             .heightIn(min = 56.dp)
             .toggleable(
                 value = isVisited,
+                enabled = enabled,
                 role = Role.Checkbox,
                 onValueChange = { onToggle() }
             )

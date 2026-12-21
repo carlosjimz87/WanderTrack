@@ -30,6 +30,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.R
@@ -85,7 +88,19 @@ fun AtlasSummarySheet(
                 style = MapTypography.kicker,
                 color = atlasColors.textSecondary,
             )
-            Row(
+            if (summary.countries == 0 && summary.cities == 0) {
+                Spacer(Modifier.height(12.dp))
+                val title = stringResource(R.string.map_empty_title)
+                val accent = stringResource(R.string.map_empty_title_accent)
+                Text(buildAnnotatedString {
+                    append(title)
+                    val start = title.indexOf(accent)
+                    if (start >= 0) addStyle(SpanStyle(color = atlasColors.travelVisited, fontStyle = FontStyle.Italic), start, start + accent.length)
+                }, style = MapTypography.countryTitle, color = atlasColors.textPrimary)
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.map_empty_hint), style = MapTypography.summary, color = atlasColors.textSecondary)
+                Spacer(Modifier.height(16.dp))
+            } else Row(
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -136,7 +151,7 @@ fun AtlasSummarySheet(
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Row(modifier = Modifier.fillMaxWidth()) {
+            if (summary.countries > 0 || summary.cities > 0) Row(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.map_atlas_world_percent, summary.worldPercent),
                     style = MapTypography.footnote,

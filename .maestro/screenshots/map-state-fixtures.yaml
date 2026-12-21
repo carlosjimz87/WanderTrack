@@ -1,0 +1,38 @@
+appId: com.carlosjimz87.wandertrack
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+    arguments:
+      mapFixture: "loading"
+- assertVisible: "LOADING YOUR ATLAS…"
+- assertVisible: "Search countries"
+- assertNotVisible: "Retry"
+- takeScreenshot: map-loading
+- launchApp:
+    stopApp: true
+    arguments:
+      mapFixture: "error"
+- assertVisible: "Your map could not be loaded."
+- assertVisible: "United Kingdom"
+- assertVisible: "2 of 10 cities · Been here"
+- takeScreenshot: map-load-error
+- launchApp:
+    stopApp: true
+    arguments:
+      mapFixture: "empty"
+- assertVisible: "A blank map. For now."
+- assertVisible: "Tap a country you’ve been to, or search for it."
+- takeScreenshot: map-empty
+- launchApp:
+    stopApp: true
+    arguments:
+      mapFixture: "visited"
+- assertVisible: "2 of 10 cities · Been here"
+- takeScreenshot: map-fixture-selected-visited
+- launchApp:
+    stopApp: true
+    arguments:
+      mapFixture: "unvisited"
+- assertVisible: "2 of 10 cities · Not yet"
+- takeScreenshot: map-fixture-selected-unvisited

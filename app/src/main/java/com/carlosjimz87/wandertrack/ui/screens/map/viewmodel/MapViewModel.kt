@@ -2,13 +2,10 @@ package com.carlosjimz87.wandertrack.ui.screens.map.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.carlosjimz87.wandertrack.domain.models.Screens
 import com.carlosjimz87.wandertrack.domain.models.map.Country
-import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
 import com.carlosjimz87.wandertrack.domain.repo.MapRepository
 import com.carlosjimz87.wandertrack.domain.usecase.GetCountriesUseCase
 import com.carlosjimz87.wandertrack.domain.usecase.GetCountryGeometriesUseCase
-import com.carlosjimz87.wandertrack.domain.usecase.UpdateCityVisitedUseCase
 import com.carlosjimz87.wandertrack.domain.usecase.UpdateCountryVisitedUseCase
 import com.carlosjimz87.wandertrack.utils.getCountryByCode
 import com.google.android.gms.maps.model.CameraPosition
@@ -27,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.first
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MapViewModel(
@@ -34,7 +32,6 @@ class MapViewModel(
     private val getCountriesUseCase: GetCountriesUseCase,
     private val getCountryGeometriesUseCase: GetCountryGeometriesUseCase,
     private val updateCountryVisitedUseCase: UpdateCountryVisitedUseCase,
-    private val updateCityVisitedUseCase: UpdateCityVisitedUseCase,
     private val mapRepo: MapRepository,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -77,7 +74,7 @@ class MapViewModel(
                     )
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, loadErrorMessage = e.message) }
+                _uiState.update { it.copy(isLoading = false, loadErrorMessage = e.message ?: "Could not load countries") }
             }
         }
     }
@@ -112,88 +109,142 @@ class MapViewModel(
             }
     }
 
-    fun toggleCountryVisited(code: String) {
-        val nowVisited = !_uiState.value.visitedCountryCodes.contains(code)
+    private var nextRemovalId = 0L
 
-        // Optimistic update (single atomic update)
-        _uiState.update {
-            it.copy(
-                visitedCountryCodes = if (nowVisited)
-                    it.visitedCountryCodes + code
-                else
-                    it.visitedCountryCodes - code,
-                selectedCountry = it.selectedCountry?.let { sc ->
-                    if (sc.code == code) sc.copy(
-                        visited = nowVisited,
-                        cities = sc.cities.map { c -> c.copy(visited = if (!nowVisited) false else c.visited) }
-                    ) else sc
-                },
-                visitedCities = if (!nowVisited) it.visitedCities - code else it.visitedCities
+    fun updateSearchQuery(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+    }
+
+    fun selectCountry(code: String) {
+        _uiState.update { state ->
+            val country = state.countries.find { it.code == code } ?: return@update state
+            state.copy(
+                selectedCountry = country.copy(visited = code in state.visitedCountryCodes),
+                searchQuery = "",
+                selectionRequest = state.selectionRequest + 1,
             )
         }
+    }
 
-        // Persist
-        viewModelScope.launch(ioDispatcher) {
+    fun toggleCountryVisited(code: String) {
+        val state = _uiState.value
+        if (state.isSavingVisits || state.pendingUnmarkCode != null) return
+        if (code in state.visitedCountryCodes && state.visitedCities[code].orEmpty().isNotEmpty()) {
+            _uiState.update { it.copy(pendingUnmarkCode = code) }
+        } else {
+            changeCountry(code, visited = code !in state.visitedCountryCodes, cities = null)
+        }
+    }
+
+    fun cancelUnmark() {
+        _uiState.update { it.copy(pendingUnmarkCode = null) }
+    }
+
+    fun confirmUnmark(keepCities: Boolean) {
+        val code = _uiState.value.pendingUnmarkCode ?: return
+        _uiState.update { it.copy(pendingUnmarkCode = null) }
+        changeCountry(code, visited = false, cities = if (keepCities) null else emptySet())
+    }
+
+    fun dismissRemoval(id: Long) {
+        _uiState.update { if (it.removal?.id == id) it.copy(removal = null) else it }
+    }
+
+    fun dismissVisitError() { _uiState.update { it.copy(errorMessage = null) } }
+
+    fun undoRemoval(id: Long) {
+        val removal = _uiState.value.removal?.takeIf { it.id == id } ?: return
+        if (_uiState.value.isSavingVisits) {
+            viewModelScope.launch {
+                uiState.first { !it.isSavingVisits }
+                undoRemoval(id)
+            }
+            return
+        }
+        // Preserve any later city edits: Undo adds back only the cities this removal deleted.
+        val cities = removal.removedCities?.let { it + _uiState.value.visitedCities[removal.code].orEmpty() }
+        changeCountry(removal.code, visited = true, cities = cities, undo = true)
+    }
+
+    private fun changeCountry(code: String, visited: Boolean, cities: Set<String>?, undo: Boolean = false) {
+        val before = _uiState.value
+        val country = before.countries.find { it.code == code } ?: return
+        if (before.isSavingVisits) return
+        val oldCities = before.visitedCities[code].orEmpty()
+        _uiState.update {
+            it.withVisits(code, visited, cities ?: oldCities).copy(isSavingVisits = true, errorMessage = null)
+        }
+        viewModelScope.launch {
             try {
-                updateCountryVisitedUseCase.execute(userId, code, nowVisited)
+                withContext(ioDispatcher) {
+                    updateCountryVisitedUseCase.executeWithCities(userId, code, visited, cities)
+                }
+                _uiState.update {
+                    it.copy(isSavingVisits = false, removal = when {
+                        !visited -> com.carlosjimz87.wandertrack.ui.screens.map.state.CountryRemoval(
+                            ++nextRemovalId, code, country.name, if (cities != null) oldCities - cities else null,
+                        )
+                        undo || it.removal?.code == code -> null
+                        else -> it.removal
+                    })
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                // Optional: revert on failure
+                _uiState.update {
+                    it.withVisits(code, code in before.visitedCountryCodes, oldCities)
+                        .copy(
+                            isSavingVisits = false,
+                            errorMessage = "Could not save your visits. Please try again.",
+                            removal = if (undo) it.removal?.copy(id = ++nextRemovalId) else it.removal,
+                        )
+                }
             }
         }
     }
 
     fun toggleCityVisited(countryCode: String, cityName: String) {
-        val nowVisited = _uiState.value.visitedCities[countryCode]?.contains(cityName) != true
-
-        // Optimistic update (single atomic update)
-        _uiState.update { st ->
-            val updatedCitiesForCountry = (st.visitedCities[countryCode] ?: emptySet()).let {
-                if (nowVisited) it + cityName else it - cityName
-            }
-            val newVisitedCities = st.visitedCities + (countryCode to updatedCitiesForCountry)
-
-            val newCountries = st.countries.map { c ->
-                if (c.code == countryCode) {
-                    c.copy(cities = c.cities.map { city ->
-                        if (city.name == cityName) city.copy(visited = nowVisited) else city
-                    })
-                } else c
-            }
-
-            val selectedUpdated = st.selectedCountry?.let { sc ->
-                if (sc.code == countryCode) {
-                    sc.copy(cities = sc.cities.map { city ->
-                        if (city.name == cityName) city.copy(visited = nowVisited) else city
-                    })
-                } else sc
-            }
-
-            // Auto-toggle country visited if needed
-            val hadCountryVisited = st.visitedCountryCodes.contains(countryCode)
-            val remaining = updatedCitiesForCountry.size
-            val newVisitedCodes = when {
-                nowVisited && !hadCountryVisited -> st.visitedCountryCodes + countryCode
-                !nowVisited && remaining == 0 && hadCountryVisited -> st.visitedCountryCodes - countryCode
-                else -> st.visitedCountryCodes
-            }
-
-            st.copy(
-                countries = newCountries,
-                visitedCities = newVisitedCities,
-                visitedCountryCodes = newVisitedCodes,
-                selectedCountry = selectedUpdated
-            )
+        val before = _uiState.value
+        if (before.isSavingVisits || before.pendingUnmarkCode != null) return
+        val country = before.countries.find { it.code == countryCode } ?: return
+        if (country.cities.none { it.name == cityName }) return
+        val oldCities = before.visitedCities[countryCode].orEmpty()
+        val nowVisited = cityName !in oldCities
+        val cities = if (nowVisited) oldCities + cityName else oldCities - cityName
+        val visited = when {
+            nowVisited -> true
+            cities.isEmpty() -> false
+            else -> countryCode in before.visitedCountryCodes
         }
-
-        // Persist
-        viewModelScope.launch(ioDispatcher) {
+        _uiState.update { it.withVisits(countryCode, visited, cities).copy(isSavingVisits = true, errorMessage = null) }
+        viewModelScope.launch {
             try {
-                updateCityVisitedUseCase.execute(userId, countryCode, cityName, nowVisited)
-                // If you want strict server-sync for country toggle, call updateCountryVisitedUseCase accordingly.
+                // The same atomic operation keeps the existing city-driven country flag in sync.
+                withContext(ioDispatcher) {
+                    updateCountryVisitedUseCase.executeWithCities(userId, countryCode, visited, cities)
+                }
+                _uiState.update { it.copy(isSavingVisits = false) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                // Optional: revert on failure
+                _uiState.update {
+                    it.withVisits(countryCode, countryCode in before.visitedCountryCodes, oldCities)
+                        .copy(isSavingVisits = false, errorMessage = "Could not save your visits. Please try again.")
+                }
             }
         }
+    }
+
+    private fun MapUiState.withVisits(code: String, visited: Boolean, cities: Set<String>): MapUiState {
+        fun Country.updated() = if (this.code == code) copy(
+            visited = visited, cities = this.cities.map { it.copy(visited = it.name in cities) },
+        ) else this
+        return copy(
+            countries = countries.map { it.updated() },
+            selectedCountry = selectedCountry?.updated(),
+            visitedCountryCodes = if (visited) visitedCountryCodes + code else visitedCountryCodes - code,
+            visitedCities = if (cities.isEmpty()) visitedCities - code else visitedCities + (code to cities),
+        )
     }
 
     fun notifyUserMovedMap(position: CameraPosition) {
@@ -211,8 +262,7 @@ class MapViewModel(
 
             val fullCountry = getCountryByCode(_uiState.value.countries, code) ?: return@withContext null
 
-            val isVisited = _uiState.value.visitedCountryCodes.contains(fullCountry.code) ||
-                    (_uiState.value.visitedCities[fullCountry.code]?.isNotEmpty() == true)
+            val isVisited = _uiState.value.visitedCountryCodes.contains(fullCountry.code)
 
             _uiState.update { it.copy(selectedCountry = fullCountry.copy(visited = isVisited)) }
 
@@ -261,12 +311,13 @@ class MapViewModel(
                 return@launch
             }
 
-            val isVisited = snapshot.visitedCountryCodes.contains(fullCountry.code) ||
-                    (snapshot.visitedCities[fullCountry.code]?.isNotEmpty() == true)
+            val isVisited = snapshot.visitedCountryCodes.contains(fullCountry.code)
 
             _uiState.update {
                 it.copy(
                     selectedCountry = fullCountry.copy(visited = isVisited),
+                    searchQuery = "",
+                    selectionRequest = it.selectionRequest + 1,
                     isResolvingTap = false
                 )
             }

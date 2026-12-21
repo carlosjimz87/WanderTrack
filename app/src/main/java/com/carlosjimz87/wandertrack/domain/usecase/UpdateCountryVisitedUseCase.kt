@@ -8,4 +8,9 @@ class UpdateCountryVisitedUseCase(private val firestoreRepo: FirestoreRepository
     suspend fun execute(userId: String, countryCode: String, visited: Boolean) = withContext(Dispatchers.IO) {
         firestoreRepo.updateCountryVisited(userId, countryCode, visited)
     }
+
+    suspend fun executeWithCities(userId: String, code: String, visited: Boolean, cities: Set<String>?) =
+        withContext(Dispatchers.IO) {
+            firestoreRepo.updateCountryAndCities(userId, code, visited, cities)
+        }
 }
