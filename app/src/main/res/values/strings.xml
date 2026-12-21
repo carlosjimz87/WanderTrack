@@ -82,6 +82,25 @@
     <string name="map_loading">Preparing your map…</string>
     <string name="map_load_error">Your map could not be loaded.</string>
     <string name="retry">Try again</string>
+    <string name="map_search_countries">Search countries</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_atlas_kicker">YOUR ATLAS</string>
+    <plurals name="map_atlas_countries_label">
+        <item quantity="one">country</item>
+        <item quantity="other">countries</item>
+    </plurals>
+    <plurals name="map_atlas_cities">
+        <item quantity="one">%d city</item>
+        <item quantity="other">%d cities</item>
+    </plurals>
+    <plurals name="map_atlas_continents">
+        <item quantity="one">%d continent</item>
+        <item quantity="other">%d continents</item>
+    </plurals>
+    <string name="map_atlas_cities_continents">%1$s · %2$s</string>
+    <string name="map_atlas_world_percent">%d%% of the world</string>
+    <string name="map_atlas_hint">Tap a country to log it</string>
 
 
 </resources>
