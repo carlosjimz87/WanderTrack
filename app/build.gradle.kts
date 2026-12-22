@@ -186,6 +186,9 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.googleid)
 
+    // Trace sections for map startup measurements (no-op unless a trace is being recorded)
+    implementation(libs.androidx.tracing.ktx)
+
     // Koin
     implementation(libs.koin.core)
     implementation(libs.koin.android)
@@ -198,6 +201,8 @@ dependencies {
     testImplementation(libs.play.services.tasks)
     testImplementation(libs.androidx.core.testing)
     testImplementation(kotlin("test"))
+    // Real org.json on the JVM so the GeoJSON parser runs in unit tests (android.jar only has stubs).
+    testImplementation(libs.org.json)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

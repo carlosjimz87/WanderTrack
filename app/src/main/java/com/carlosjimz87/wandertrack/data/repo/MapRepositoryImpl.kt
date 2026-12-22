@@ -3,6 +3,8 @@ package com.carlosjimz87.wandertrack.data.repo
 import android.content.Context
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
 import com.carlosjimz87.wandertrack.domain.repo.MapRepository
+import androidx.tracing.trace
+import com.carlosjimz87.wandertrack.utils.MapTraceSections
 import com.carlosjimz87.wandertrack.utils.fetchCountriesGeoJson
 import com.carlosjimz87.wandertrack.utils.getCountryCodeFromLatLngOffline
 import com.google.android.gms.maps.model.LatLng
@@ -19,8 +21,11 @@ class MapRepositoryImpl(
     }
 
     private val cachedBounds: Map<String, LatLngBounds> by lazy {
-        cachedGeometries.mapValues { (_, geometry) ->
-            geometry.polygons.flatten().fold(LatLngBounds.builder()) { b, p -> b.include(p) }.build()
+        val geometries = cachedGeometries
+        trace(MapTraceSections.COUNTRY_BOUNDS) {
+            geometries.mapValues { (_, geometry) ->
+                geometry.polygons.flatten().fold(LatLngBounds.builder()) { b, p -> b.include(p) }.build()
+            }
         }
     }
 
@@ -28,6 +33,8 @@ class MapRepositoryImpl(
 
     override fun getCountryBounds(): Map<String, LatLngBounds> = cachedBounds
 
-    override fun getCountryCodeFromLatLng(latLng: LatLng): String? =
-        codeResolver(cachedGeometries, latLng)
+    override fun getCountryCodeFromLatLng(latLng: LatLng): String? {
+        val geometries = cachedGeometries
+        return trace(MapTraceSections.HIT_TEST) { codeResolver(geometries, latLng) }
+    }
 }

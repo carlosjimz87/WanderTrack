@@ -1,6 +1,7 @@
 package com.carlosjimz87.wandertrack.ui.screens.map
 
 import android.content.res.Configuration
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -40,6 +41,8 @@ import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
 import com.carlosjimz87.wandertrack.ui.screens.map.state.toScreenUiState
 import com.carlosjimz87.wandertrack.ui.screens.map.state.initialMapBounds
 import com.carlosjimz87.wandertrack.ui.screens.map.viewmodel.MapViewModel
+import com.carlosjimz87.wandertrack.utils.MapTraceSections
+import androidx.tracing.trace
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -101,6 +104,8 @@ internal fun MapScreenContent(
     val localMap = BuildConfig.OFFLINE_MAP || isPreview
     var isMapLoaded by remember(uiState.isLoading) { mutableStateOf(localMap) }
     val coverMap = uiState.isLoading || !isMapLoaded
+    // Marks "map ready" for Macrobenchmark's timeToFullDisplayMs; no visible effect.
+    ReportDrawnWhen { !coverMap }
     val initialBounds = remember(uiState.isLoading, uiState.selectedCountry?.code,
         uiState.countryBorders, uiState.visitedCountryCodes) {
         if (uiState.isLoading) null else uiState.initialMapBounds()
@@ -149,9 +154,11 @@ internal fun MapScreenContent(
                     visitedCountryCodes = uiState.visitedCountryCodes, countryBorders = uiState.countryBorders,
                     cameraPositionState = cameraPositionState, onMapClick = onMapClick,
                     onMapLoaded = {
-                        // The initial framing already covers the current selection: no second animation.
-                        lastFramedSelection = selectionFrame
-                        isMapLoaded = true
+                        trace(MapTraceSections.MAP_LOADED) {
+                            // The initial framing already covers the current selection: no second animation.
+                            lastFramedSelection = selectionFrame
+                            isMapLoaded = true
+                        }
                     },
                     initialBounds = initialBounds,
                     onUserMove = { if (isMapLoaded) onUserMove(cameraPositionState.position) },

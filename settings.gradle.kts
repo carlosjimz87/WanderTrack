@@ -28,4 +28,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "WanderTrack"
-include(":app", ":core:designsystem")
+include(":app", ":core:designsystem", ":benchmark")
