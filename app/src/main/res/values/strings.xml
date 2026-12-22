@@ -129,4 +129,45 @@
     <string name="map_country_removed">%1$s removed</string>
     <string name="map_undo">Undo</string>
     <string name="map_save_error">Could not save your visits. Please try again.</string>
+
+    <!-- Profile layout and decorative stamp labels. -->
+    <string name="profile_countries">countries</string>
+    <string name="profile_cities">cities</string>
+    <string name="profile_continents">continents</string>
+    <string name="profile_continents_metadata">explored</string>
+    <string name="profile_world_percent">%d%% of the world</string>
+    <string name="profile_percent_remaining">%d%% to go</string>
+    <string name="profile_stamps">Stamps</string>
+    <string name="profile_earned_count">%d EARNED</string>
+    <string name="profile_stamp_earned">Earned</string>
+    <string name="profile_stamp_unearned">Not yet earned</string>
+    <string name="stamp_first_country" formatted="false">First country</string>
+    <string name="stamp_countries_5" formatted="false">5 countries</string>
+    <string name="stamp_countries_10" formatted="false">10 countries</string>
+    <string name="stamp_first_city" formatted="false">First city</string>
+    <string name="stamp_cities_10" formatted="false">10 cities</string>
+    <string name="stamp_first_continent" formatted="false">First continent</string>
+    <string name="stamp_world_5" formatted="false">5% of the world</string>
+    <string name="stamp_countries_20" formatted="false">20 countries</string>
+    <string name="stamp_countries_50" formatted="false">50 countries</string>
+    <string name="stamp_countries_100" formatted="false">100 countries</string>
+    <string name="stamp_countries_150" formatted="false">150 countries</string>
+    <string name="stamp_all_countries" formatted="false">Every country</string>
+    <string name="stamp_country_complete" formatted="false">Country complete</string>
+    <string name="stamp_countries_complete_5" formatted="false">5 completed countries</string>
+    <string name="stamp_countries_complete_10" formatted="false">10 completed countries</string>
+    <string name="stamp_cities_50" formatted="false">50 cities</string>
+    <string name="stamp_cities_100" formatted="false">100 cities</string>
+    <string name="stamp_cities_250" formatted="false">250 cities</string>
+    <string name="stamp_cities_500" formatted="false">500 cities</string>
+    <string name="stamp_cities_1000" formatted="false">1000 cities</string>
+    <string name="stamp_continents_3" formatted="false">3 continents</string>
+    <string name="stamp_continent_complete" formatted="false">Continent complete</string>
+    <string name="stamp_continents_5" formatted="false">5 continents</string>
+    <string name="stamp_all_continents" formatted="false">All continents</string>
+    <string name="stamp_world_10" formatted="false">10% of the world</string>
+    <string name="stamp_world_25" formatted="false">Quarter of the world</string>
+    <string name="stamp_world_50" formatted="false">Half the world</string>
+    <string name="stamp_world_75" formatted="false">75% of the world</string>
+    <string name="stamp_world_100" formatted="false">Master of the world</string>
 </resources>
