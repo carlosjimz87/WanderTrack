@@ -30,6 +30,8 @@ android {
         create("screenshots") {
             isDebuggable = true
             signingConfig = signingConfigs.getByName("debug")
+            // Library modules (e.g. :core:designsystem) have no `screenshots` build type.
+            matchingFallbacks += "debug"
         }
     }
 
