@@ -25,6 +25,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.first
+import androidx.tracing.trace
+import androidx.tracing.traceAsync
+import com.carlosjimz87.wandertrack.utils.MapTraceSections
+import java.util.concurrent.atomic.AtomicInteger
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MapViewModel(
@@ -36,6 +40,9 @@ class MapViewModel(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
+
+    /** Distinguishes overlapping async trace sections when a load is retried. */
+    private val loadTraceCookie = AtomicInteger()
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState = _uiState.asStateFlow()
@@ -51,30 +58,37 @@ class MapViewModel(
         if (userId.isBlank()) return
 
         viewModelScope.launch(ioDispatcher) {
-            _uiState.update { it.copy(isLoading = true, loadErrorMessage = null) }
-            try {
-                val allCountries = getCountriesUseCase.execute(userId)
-                val visitedCountryCodes = allCountries
-                    .filter { it.visited }
-                    .mapTo(mutableSetOf()) { it.code }
-                val visitedCities = allCountries.associate { country ->
-                    country.code to country.cities
+            val traceCookie = loadTraceCookie.incrementAndGet()
+            traceAsync(MapTraceSections.LOAD_DATA, traceCookie) {
+                _uiState.update { it.copy(isLoading = true, loadErrorMessage = null) }
+                try {
+                    val allCountries = traceAsync(MapTraceSections.LOAD_COUNTRIES, traceCookie) {
+                        getCountriesUseCase.execute(userId)
+                    }
+                    val visitedCountryCodes = allCountries
                         .filter { it.visited }
-                        .mapTo(mutableSetOf()) { it.name }
-                }
-                val countryBorders = getCountryGeometriesUseCase.execute()
+                        .mapTo(mutableSetOf()) { it.code }
+                    val visitedCities = allCountries.associate { country ->
+                        country.code to country.cities
+                            .filter { it.visited }
+                            .mapTo(mutableSetOf()) { it.name }
+                    }
+                    val countryBorders = traceAsync(MapTraceSections.LOAD_GEOMETRIES, traceCookie) {
+                        getCountryGeometriesUseCase.execute()
+                    }
 
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        countries = allCountries,
-                        visitedCountryCodes = visitedCountryCodes,
-                        visitedCities = visitedCities,
-                        countryBorders = countryBorders
-                    )
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            countries = allCountries,
+                            visitedCountryCodes = visitedCountryCodes,
+                            visitedCities = visitedCities,
+                            countryBorders = countryBorders
+                        )
+                    }
+                } catch (e: Exception) {
+                    _uiState.update { it.copy(isLoading = false, loadErrorMessage = e.message ?: "Could not load countries") }
                 }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, loadErrorMessage = e.message ?: "Could not load countries") }
             }
         }
     }
@@ -85,18 +99,20 @@ class MapViewModel(
             .distinctUntilChanged()
             .mapLatest { (codes, borders) ->
                 withContext(computationDispatcher) {
-                    if (codes.isEmpty()) return@withContext null
-                    val allPoints = codes.flatMap { borders[it]?.polygons?.flatten().orEmpty() }
-                    if (allPoints.isEmpty()) return@withContext null
+                    trace(MapTraceSections.VISITED_UNION_BOUNDS) {
+                        if (codes.isEmpty()) return@trace null
+                        val allPoints = codes.flatMap { borders[it]?.polygons?.flatten().orEmpty() }
+                        if (allPoints.isEmpty()) return@trace null
 
-                    val bounds = LatLngBounds.builder().apply {
-                        allPoints.forEach { include(it) }
-                    }.build()
-                    val center = LatLng(
-                        allPoints.map { it.latitude }.average(),
-                        allPoints.map { it.longitude }.average()
-                    )
-                    center to bounds
+                        val bounds = LatLngBounds.builder().apply {
+                            allPoints.forEach { include(it) }
+                        }.build()
+                        val center = LatLng(
+                            allPoints.map { it.latitude }.average(),
+                            allPoints.map { it.longitude }.average()
+                        )
+                        center to bounds
+                    }
                 }
             }
             .collect { result ->

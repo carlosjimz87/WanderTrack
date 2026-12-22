@@ -10,11 +10,26 @@ import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.PolyUtil
 import com.google.maps.android.compose.rememberCameraPositionState
+import androidx.tracing.trace
 import org.json.JSONArray
 import org.json.JSONObject
 
-fun fetchCountriesGeoJson(context: Context): Map<String, CountryGeometry> {
-    return runCatching {
+/** Trace section names; the `:benchmark` module queries the same literals (keep both in sync). */
+object MapTraceSections {
+    const val FETCH_GEOJSON = "MapData.fetchCountriesGeoJson"
+    const val READ_GEOJSON = "MapData.readGeoJson"
+    const val PARSE_GEOJSON = "MapData.parseGeoJson"
+    const val COUNTRY_BOUNDS = "MapRepository.countryBounds"
+    const val HIT_TEST = "MapRepository.hitTest"
+    const val LOAD_DATA = "MapViewModel.loadData"
+    const val LOAD_COUNTRIES = "MapViewModel.loadData.countries"
+    const val LOAD_GEOMETRIES = "MapViewModel.loadData.geometries"
+    const val VISITED_UNION_BOUNDS = "MapViewModel.visitedUnionBounds"
+    const val MAP_LOADED = "MapScreen.onMapLoaded"
+}
+
+fun fetchCountriesGeoJson(context: Context): Map<String, CountryGeometry> = trace(MapTraceSections.FETCH_GEOJSON) {
+    runCatching {
         val resourceName = if (BuildConfig.OFFLINE_MAP) "offline_borders" else "simplified_borders"
         val resourceId = if (BuildConfig.OFFLINE_MAP) {
             context.resources.getIdentifier(resourceName, "raw", context.packageName).also {
@@ -23,42 +38,52 @@ fun fetchCountriesGeoJson(context: Context): Map<String, CountryGeometry> {
         } else {
             R.raw.simplified_borders
         }
-        val geoJson = context.resources
-            .openRawResource(resourceId)
-            .bufferedReader()
-            .use { it.readText() }
-
-        val features = JSONObject(geoJson).getJSONArray("features")
-
-        val result = mutableMapOf<String, CountryGeometry>()
-
-        for (i in 0 until features.length()) {
-            val feature = features.optJSONObject(i) ?: continue
-            val properties = feature.optJSONObject("properties") ?: continue
-            val geometry = feature.optJSONObject("geometry") ?: continue
-
-            val isoCode = properties.optString("ISO_A2", "").uppercase()
-            val sovereign = properties.optString("SOVEREIGNT", "").uppercase()
-            val admin = properties.optString("ADMIN", "").uppercase()
-            val type = geometry.optString("type", "")
-            val coordinates = geometry.optJSONArray("coordinates") ?: continue
-
-            if (!shouldIncludeCountry(isoCode, admin, sovereign, properties.optString("TYPE", ""))) continue
-
-            val key = resolveCountryKey(isoCode, sovereign) ?: continue
-            val rawPolygons = parseGeoJsonPolygons(type, coordinates)
-
-            val filteredPolygons = filterOutOverseasTerritories(isoCode, rawPolygons)
-            if (filteredPolygons.isEmpty()) continue
-
-            result[key] = CountryGeometry(polygons = filteredPolygons)
+        val geoJson = trace(MapTraceSections.READ_GEOJSON) {
+            context.resources
+                .openRawResource(resourceId)
+                .bufferedReader()
+                .use { it.readText() }
         }
 
-        result
+        trace(MapTraceSections.PARSE_GEOJSON) { parseCountriesGeoJson(geoJson) }
     }.getOrElse {
         it.printStackTrace()
         emptyMap()
     }
+}
+
+/**
+ * Parses a borders GeoJSON document into country geometries keyed by ISO 3166-1 alpha-2 code.
+ * Throws on malformed input; [fetchCountriesGeoJson] maps any failure to an empty map.
+ */
+internal fun parseCountriesGeoJson(geoJson: String): Map<String, CountryGeometry> {
+    val features = JSONObject(geoJson).getJSONArray("features")
+
+    val result = mutableMapOf<String, CountryGeometry>()
+
+    for (i in 0 until features.length()) {
+        val feature = features.optJSONObject(i) ?: continue
+        val properties = feature.optJSONObject("properties") ?: continue
+        val geometry = feature.optJSONObject("geometry") ?: continue
+
+        val isoCode = properties.optString("ISO_A2", "").uppercase()
+        val sovereign = properties.optString("SOVEREIGNT", "").uppercase()
+        val admin = properties.optString("ADMIN", "").uppercase()
+        val type = geometry.optString("type", "")
+        val coordinates = geometry.optJSONArray("coordinates") ?: continue
+
+        if (!shouldIncludeCountry(isoCode, admin, sovereign, properties.optString("TYPE", ""))) continue
+
+        val key = resolveCountryKey(isoCode, sovereign) ?: continue
+        val rawPolygons = parseGeoJsonPolygons(type, coordinates)
+
+        val filteredPolygons = filterOutOverseasTerritories(isoCode, rawPolygons)
+        if (filteredPolygons.isEmpty()) continue
+
+        result[key] = CountryGeometry(polygons = filteredPolygons)
+    }
+
+    return result
 }
 
 private fun shouldIncludeCountry(
