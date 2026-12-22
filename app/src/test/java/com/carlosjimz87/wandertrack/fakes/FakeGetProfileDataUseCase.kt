@@ -9,8 +9,10 @@ class FakeGetProfileDataUseCase(
 ) : GetProfileDataUseCase(firestoreRepository, authRepository) {
 
     var profileDataToReturn: ProfileData? = null
+    var beforeReturn: suspend () -> Unit = {}
 
     override suspend fun execute(): ProfileData {
+        beforeReturn()
         return profileDataToReturn ?: super.execute()
     }
 }

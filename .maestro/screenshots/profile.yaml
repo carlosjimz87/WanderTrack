@@ -28,3 +28,24 @@ appId: com.carlosjimz87.wandertrack
     timeout: 15000
 - assertVisible: "Delete account"
 - takeScreenshot: wandertrack-profile-actions
+- launchApp:
+    stopApp: true
+    arguments:
+      profileFixture: "loading"
+- assertVisible: "Loading your profile…"
+- assertVisible: "Back"
+- assertNotVisible: "New traveler"
+- assertNotVisible: "countries"
+- assertNotVisible: "0 EARNED"
+- assertNotVisible: "Not yet earned"
+- takeScreenshot: wandertrack-profile-loading
+- launchApp:
+    stopApp: true
+    arguments:
+      profileFixture: "empty"
+- assertVisible: "New traveler"
+- assertVisible: "countries"
+- assertVisible: "0% of the world"
+- assertVisible: "0 EARNED"
+- assertNotVisible: "Loading your profile…"
+- takeScreenshot: wandertrack-profile-empty

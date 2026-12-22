@@ -56,6 +56,7 @@ fun ProfileScreenContent(
     onLogout: () -> Unit,
     onDeleteAccountClick: () -> Unit,
     scrollState: ScrollState = rememberScrollState(),
+    isLoading: Boolean = false,
 ) {
     val colors = LocalAtlasColors.current
     val fontScale = LocalDensity.current.fontScale
@@ -73,6 +74,10 @@ fun ProfileScreenContent(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = colors.textPrimary)
             }
             Spacer(Modifier.height(8.dp))
+            if (isLoading) {
+                ProfileLoadingSkeleton(columns = columns, stackStats = fontScale > 1.3f)
+                return@Column
+            }
             Column(Modifier.padding(horizontal = 4.dp)) {
                 ProfileAvatar(size = 80.dp, url = profile.avatarUrl)
                 Spacer(Modifier.height(4.dp))
