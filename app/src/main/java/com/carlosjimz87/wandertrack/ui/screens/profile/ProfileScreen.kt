@@ -70,6 +70,7 @@ fun ProfileScreen(
 
     ProfileScreenContent(
         profile = profile,
+        isLoading = profileViewModel.isLoading,
         onBack = onBack,
         onEditProfile = { /* TODO Edit */ },
         onLogout = {

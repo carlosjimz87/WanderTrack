@@ -22,11 +22,21 @@ import com.carlosjimz87.wandertrack.ui.preview.PreviewData
 import com.carlosjimz87.wandertrack.ui.screens.map.MapScreen
 import com.carlosjimz87.wandertrack.ui.screens.map.MapScreenPreview
 import com.carlosjimz87.wandertrack.ui.screens.profile.state.toScreenUiState
+import com.carlosjimz87.wandertrack.ui.screens.profile.state.ProfileScreenUiState
 import org.koin.compose.koinInject
 
 /** Stable, credential-free route for visual Maestro flows with local data and map geometry. */
 @Composable
 fun ScreenshotNavigation() {
+    val profileFixture = (LocalContext.current as? Activity)?.intent?.getStringExtra("profileFixture")
+    if (profileFixture in setOf("loading", "empty")) {
+        ProfileScreenContent(
+            profile = ProfileScreenUiState(username = "New traveler"),
+            isLoading = profileFixture == "loading",
+            onBack = {}, onEditProfile = {}, onLogout = {}, onDeleteAccountClick = {},
+        )
+        return
+    }
     val fixture = (LocalContext.current as? Activity)?.intent?.getStringExtra("mapFixture")
     if (fixture in setOf("loading", "error", "empty", "visited", "unvisited")) {
         MapStateFixtureScreen(requireNotNull(fixture))
