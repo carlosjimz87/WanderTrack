@@ -24,6 +24,11 @@ fun Context.animatorDurationScale(): Float =
 /**
  * Whether transitions must jump to their final state: the system animator duration scale is 0.
  * Follows changes to the setting while the composable is shown. Dragging stays allowed.
+ *
+ * The setting is read once, when the value is first remembered, so the first frame is already
+ * correct; after that only the observer updates it. A change in the few milliseconds between
+ * composition and registration would be missed until the next change, which needs the user to
+ * leave the app for Settings and come back.
  */
 @Composable
 fun rememberReducedMotion(): Boolean {
@@ -41,8 +46,6 @@ fun rememberReducedMotion(): Boolean {
             false,
             observer,
         )
-        // The setting may have changed between composition and registration.
-        reduced = isReducedMotion(context.animatorDurationScale())
         onDispose { resolver.unregisterContentObserver(observer) }
     }
     return reduced

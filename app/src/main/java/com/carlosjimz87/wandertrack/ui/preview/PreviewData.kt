@@ -1,7 +1,10 @@
 package com.carlosjimz87.wandertrack.ui.preview
 
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
+import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasContinentUiModel
+import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasStatsUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasSummaryUiModel
+import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasTopCountryUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.CityRowUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
@@ -70,11 +73,18 @@ internal object PreviewData {
     private val visitedCountryCodes = setOf(
         "NO", "GB", "IE", "FR", "ES", "PT", "BE", "NL", "DE", "CH", "AT", "IT", "MA",
     )
+    val atlasStats = AtlasStatsUiModel(
+        worldFraction = 13f / 250f,
+        topCountry = AtlasTopCountryUiModel("Spain", 5),
+        citiesPerCountry = 17f / 13f,
+        continents = listOf(AtlasContinentUiModel("Europe", 12), AtlasContinentUiModel("Africa", 1)),
+    )
     val map: MapScreenUiState = MapScreenUiState(
         isLoading = false,
         visitedCountryCodes = visitedCountryCodes,
         countryBorders = borders,
         atlasSummary = AtlasSummaryUiModel(countries = 13, cities = 17, continents = 2, worldPercent = 5),
+        atlasStats = atlasStats,
     )
     val profile = ProfileScreenUiState(
         username = "Demo Traveler",

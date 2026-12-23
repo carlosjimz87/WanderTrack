@@ -17,6 +17,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalDensity
@@ -99,6 +102,11 @@ internal fun MapScreenContent(
     val density = LocalDensity.current
     var sheetHeight by remember { mutableStateOf(260.dp) }
     var headerHeight by remember { mutableStateOf(80.dp) }
+    val atlasState = rememberAtlasSheetState()
+    // A country takes the sheet: the atlas comes back collapsed, as the line.
+    LaunchedEffect(uiState.selectedCountry != null) {
+        if (uiState.selectedCountry != null) atlasState.snapCollapsed()
+    }
     // Opening ends only when data is loaded AND the canvas reports its initial viewport rendered
     // and framed. The canvas stays composed under the cover; each data load starts a new cycle.
     val localMap = BuildConfig.OFFLINE_MAP || isPreview
@@ -147,7 +155,20 @@ internal fun MapScreenContent(
                 cameraPositionState.animate(CameraUpdateFactory.newLatLngBounds(bounds, 100))
             }
         }
-        val showZoomControls = !citiesExpanded && maxHeight - sheetHeight > headerHeight + 100.dp
+        val showAtlas = !coverMap && uiState.selectedCountry == null
+        val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val atlasOpenHeight = minOf(AtlasSheetMotion.OPEN_DP.dp + navigationBarHeight, maxHeight - headerHeight - 12.dp)
+        // Extra height of the expanding atlas over its collapsed height, in px; read only in
+        // graphicsLayer/offset lambdas so the map does not recompose while it moves.
+        val atlasRisePx: () -> Float = {
+            if (!showAtlas) 0f
+            else with(density) { (atlasOpenHeight - sheetHeight).coerceAtLeast(0.dp).toPx() } * atlasState.expansion
+        }
+        val zoomControlsInteractive by remember(atlasState) {
+            derivedStateOf { AtlasSheetMotion.zoomInteractive(atlasState.expansion) }
+        }
+        val showZoomControls = !citiesExpanded && maxHeight - sheetHeight > headerHeight + 100.dp &&
+            (!showAtlas || zoomControlsInteractive)
         if (!uiState.isLoading) {
             Box(if (coverMap) Modifier.clearAndSetSemantics {} else Modifier.testTag("map-ready")) {
                 MapCanvas(
@@ -167,6 +188,12 @@ internal fun MapScreenContent(
                     cameraBottomInset = cameraInset, selectionRequest = uiState.selectionRequest,
                     visitedCities = uiState.selectedCountry?.visitedCityMarkers.orEmpty(),
                     showZoomControls = showZoomControls,
+                    zoomControlsModifier = Modifier.graphicsLayer {
+                        if (showAtlas) {
+                            alpha = AtlasSheetMotion.zoomAlpha(atlasState.expansion)
+                            translationY = -atlasRisePx()
+                        }
+                    },
                 )
             }
         }
@@ -188,7 +215,15 @@ internal fun MapScreenContent(
                     modifier = sheetModifier.then(if (citiesExpanded) Modifier.height(maximumSheetHeight) else Modifier.heightIn(max = maximumSheetHeight)),
                 )
             }
-            else -> AtlasSummarySheet(uiState.atlasSummary, sheetModifier)
+            // Reports its collapsed height only: the live height changes every frame of a drag.
+            else -> AtlasSummarySheet(
+                summary = uiState.atlasSummary,
+                stats = uiState.atlasStats,
+                state = atlasState,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                openHeight = atlasOpenHeight,
+                onPeekHeightChanged = { sheetHeight = it },
+            )
         }
 
         if (!citiesExpanded || coverMap) Column(
@@ -223,7 +258,8 @@ internal fun MapScreenContent(
             }
             if (uiState.loadErrorMessage != null) MapDataStatus(onRetryLoad, Modifier.fillMaxWidth())
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = sheetHeight + 8.dp)) { data ->
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = sheetHeight + 8.dp)
+            .offset { IntOffset(0, -atlasRisePx().roundToInt()) }) { data ->
             Snackbar(data, containerColor = Color(0xFF151929), contentColor = Color(0xFFF4F1EA),
                 actionColor = Color(0xFFF39A78), shape = RoundedCornerShape(16.dp), modifier = Modifier.padding(horizontal = 16.dp))
         }

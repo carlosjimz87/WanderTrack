@@ -1,8 +1,10 @@
 package com.carlosjimz87.wandertrack.ui.screens.map.state
 
 import com.carlosjimz87.wandertrack.domain.models.map.CountryGeometry
+import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasStatsUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasSummaryUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.CountrySheetUiModel
+import com.carlosjimz87.wandertrack.ui.screens.map.model.atlasStatsOf
 import com.carlosjimz87.wandertrack.ui.screens.map.model.atlasSummaryOf
 import com.carlosjimz87.wandertrack.ui.screens.map.model.toSheetUiModel
 import com.google.android.gms.maps.model.CameraPosition
@@ -25,6 +27,7 @@ data class MapScreenUiState(
     val lastCameraPosition: CameraPosition? = null,
     val visitedUnionBounds: LatLngBounds? = null,
     val atlasSummary: AtlasSummaryUiModel = AtlasSummaryUiModel(),
+    val atlasStats: AtlasStatsUiModel = AtlasStatsUiModel(),
 ) {
     val visitedCitiesCount: Int
         get() = selectedCountry?.cities?.count { it.visited } ?: 0
@@ -55,4 +58,5 @@ fun MapUiState.toScreenUiState() = MapScreenUiState(
     lastCameraPosition = lastCameraPosition,
     visitedUnionBounds = visitedUnionBounds,
     atlasSummary = atlasSummaryOf(countries, visitedCountryCodes, visitedCities),
+    atlasStats = atlasStatsOf(countries, visitedCountryCodes, visitedCities),
 )

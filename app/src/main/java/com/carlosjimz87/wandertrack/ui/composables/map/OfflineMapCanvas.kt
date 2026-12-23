@@ -70,6 +70,7 @@ fun OfflineMapCanvas(
     zoomControlsBottomPadding: Dp = 0.dp,
     visitedCities: List<CityRowUiModel> = emptyList(),
     showZoomControls: Boolean = true,
+    zoomControlsModifier: Modifier = Modifier,
     cameraBottomInset: Dp = zoomControlsBottomPadding,
     selectionRequest: Long = 0,
 ) {
@@ -224,6 +225,7 @@ fun OfflineMapCanvas(
                 .align(Alignment.BottomEnd)
                 .zoomControlsInset(zoomControlsBottomPadding)
                 .padding(end = 16.dp)
+                .then(zoomControlsModifier)
         )
 
         Text(

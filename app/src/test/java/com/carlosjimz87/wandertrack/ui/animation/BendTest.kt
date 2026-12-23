@@ -1,5 +1,9 @@
 package com.carlosjimz87.wandertrack.ui.animation
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
+import io.mockk.mockk
+import io.mockk.verifySequence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -94,5 +98,43 @@ class BendTest {
         assertEquals(bendAt(0f).length, bendAt(-0.5f).length, 0f)
         assertEquals(bendAt(1f).length, bendAt(1.5f).length, 0f)
         assertEquals(bendAt(1f).sweepDegrees, bendAt(1.5f).sweepDegrees, 0f)
+    }
+    @Test
+    fun `toPath writes a straight line from the start while the mark is a line`() {
+        val path = mockk<Path>(relaxed = true)
+        val line = bendAt(0f)
+
+        line.toPath(path)
+
+        verifySequence {
+            path.reset()
+            path.moveTo(line.start.x, line.start.y)
+            path.lineTo(line.start.x + line.length, line.start.y)
+        }
+    }
+
+    @Test
+    fun `toPath writes a clockwise arc from 12 o'clock once bent`() {
+        val path = mockk<Path>(relaxed = true)
+        val arc = bendAt(0.5f)
+
+        arc.toPath(path)
+
+        verifySequence {
+            path.reset()
+            path.arcTo(Rect(arc.center, arc.radius), -90f, 180f, true)
+        }
+    }
+
+    @Test
+    fun `toPath stops just short of a full turn so the closed ring is drawn`() {
+        val path = mockk<Path>(relaxed = true)
+
+        bendAt(1f).toPath(path)
+
+        verifySequence {
+            path.reset()
+            path.arcTo(any(), -90f, 359.99f, true)
+        }
     }
 }

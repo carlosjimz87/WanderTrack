@@ -70,6 +70,8 @@ fun MapCanvas(
     sheetPeekHeight: Dp = 0.dp,
     visitedCities: List<CityRowUiModel> = emptyList(),
     showZoomControls: Boolean = true,
+    /** Applied last to the zoom buttons, e.g. to fade and lift them with an expanding sheet. */
+    zoomControlsModifier: Modifier = Modifier,
     cameraBottomInset: Dp = sheetPeekHeight,
     selectionRequest: Long = 0,
     initialBounds: LatLngBounds? = null,
@@ -90,6 +92,7 @@ fun MapCanvas(
             zoomControlsBottomPadding = sheetPeekHeight,
             visitedCities = visitedCities,
             showZoomControls = showZoomControls,
+            zoomControlsModifier = zoomControlsModifier,
             cameraBottomInset = cameraBottomInset,
             selectionRequest = selectionRequest,
         )
@@ -242,6 +245,7 @@ fun MapCanvas(
                 .align(Alignment.BottomEnd)
                 .zoomControlsInset(sheetPeekHeight)
                 .padding(end = 16.dp)
+                .then(zoomControlsModifier)
         )
     }
 }

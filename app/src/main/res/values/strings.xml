@@ -101,6 +101,21 @@
     <string name="map_atlas_cities_continents">%1$s · %2$s</string>
     <string name="map_atlas_world_percent">%d%% of the world</string>
     <string name="map_atlas_hint">Tap a country to log it</string>
+    <string name="map_atlas_world_progress">%d%% of the world visited</string>
+    <string name="map_atlas_show_details">Show atlas details</string>
+    <string name="map_atlas_hide_details">Hide atlas details</string>
+    <string name="map_atlas_expanded">Expanded</string>
+    <string name="map_atlas_collapsed">Collapsed</string>
+    <string name="map_atlas_percent_value">%d%%</string>
+    <string name="map_atlas_of_world">of the world</string>
+    <string name="map_atlas_most_cities">MOST CITIES</string>
+    <string name="map_atlas_cities_per_country">CITIES PER COUNTRY</string>
+    <string name="map_atlas_by_continent">BY CONTINENT</string>
+    <string name="map_atlas_no_value">—</string>
+    <plurals name="map_atlas_continent_countries">
+        <item quantity="one">%d country</item>
+        <item quantity="other">%d countries</item>
+    </plurals>
 
 
     <string name="country_been_here">Been here</string>
