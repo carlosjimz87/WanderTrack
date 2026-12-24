@@ -10,6 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
+import com.carlosjimz87.wandertrack.ui.composables.map.cityLabelColors
 import com.carlosjimz87.wandertrack.ui.composables.map.cityMarkerBitmap
 import com.carlosjimz87.wandertrack.ui.screens.map.MapScreenContent
 import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasStatsUiModel
@@ -86,7 +87,7 @@ internal fun CityLabelsPreview() {
         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             listOf("Rome", "San Francisco").forEach { name ->
                 // No fillMaxWidth: each bitmap and its background wrap its own measured text.
-                Image(cityMarkerBitmap(name, density.density, density.fontScale, colors.textPrimary, colors.surfaceRaised).asImageBitmap(), name)
+                Image(cityMarkerBitmap(name, density.density, density.fontScale, colors.cityLabelColors()).asImageBitmap(), name)
             }
         }
     }
