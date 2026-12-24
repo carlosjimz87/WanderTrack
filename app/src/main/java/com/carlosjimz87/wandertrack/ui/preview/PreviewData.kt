@@ -77,7 +77,14 @@ internal object PreviewData {
         worldFraction = 13f / 250f,
         topCountry = AtlasTopCountryUiModel("Spain", 5),
         citiesPerCountry = 17f / 13f,
-        continents = listOf(AtlasContinentUiModel("Europe", 12), AtlasContinentUiModel("Africa", 1)),
+        continents = listOf(
+            AtlasContinentUiModel("Europe", 12, 12f / 13f),
+            AtlasContinentUiModel("Africa", 1, 1f / 13f),
+            AtlasContinentUiModel("Asia", 0),
+            AtlasContinentUiModel("North America", 0),
+            AtlasContinentUiModel("South America", 0),
+            AtlasContinentUiModel("Oceania", 0),
+        ),
     )
     val map: MapScreenUiState = MapScreenUiState(
         isLoading = false,

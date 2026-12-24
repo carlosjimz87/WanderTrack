@@ -108,9 +108,12 @@
     <string name="map_atlas_collapsed">Collapsed</string>
     <string name="map_atlas_percent_value">%d%%</string>
     <string name="map_atlas_of_world">of the world</string>
-    <string name="map_atlas_most_cities">MOST CITIES</string>
-    <string name="map_atlas_cities_per_country">CITIES PER COUNTRY</string>
+    <string name="map_atlas_most_cities">Most cities</string>
+    <string name="map_atlas_most_cities_count">Most cities · %d</string>
+    <string name="map_atlas_cities_per_country">Cities per country</string>
     <string name="map_atlas_by_continent">BY CONTINENT</string>
+    <string name="map_atlas_continent_header">COUNTRIES</string>
+    <string name="map_atlas_continent_row">%1$s, %2$s</string>
     <string name="map_atlas_no_value">—</string>
     <plurals name="map_atlas_continent_countries">
         <item quantity="one">%d country</item>

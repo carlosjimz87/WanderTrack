@@ -30,6 +30,9 @@ internal object AtlasSheetMotion {
     const val RING_RADIUS_DP = 68f
     const val LINE_STROKE_DP = 6f
     const val RING_STROKE_DP = 12f
+    /** Shortest body of the coloured arc on the ring, in strokes: with both round caps the
+     *  visible arc is never shorter than twice its thickness. */
+    const val RING_MIN_BODY_STROKES = 1f
 
     /** Stat blocks enter in order, each 70 ms after the previous one: central percentage,
      *  country with most cities, cities per country and continent breakdown. The prototype's
@@ -90,10 +93,14 @@ internal object AtlasSheetMotion {
         if (share <= 0f || length <= 0f) return null
         val alpha = fillAlpha(share, p, q)
         if (alpha <= 0f) return null
+        val ring = p >= 0.5f
         val caps = if (share < 1f) strokePx else 0f
-        // A minimal positive length still draws the round caps: a dot for a single country.
-        val span = max(0.01f, (share * length - caps) * fillAmount(p, q))
-        val start = if (p < 0.5f) 0f else strokePx / 2
+        // On the line a minimal positive length still draws the round caps (a dot for a single
+        // country). On the ring the body is at least one stroke long, so a small share reads as a
+        // short thick arc rather than a dot.
+        val minBody = if (ring && share < 1f) strokePx * RING_MIN_BODY_STROKES else 0f
+        val span = max(0.01f, max(share * length - caps, minBody) * fillAmount(p, q))
+        val start = if (ring) strokePx / 2 else 0f
         return start..(start + span)
     }
 
