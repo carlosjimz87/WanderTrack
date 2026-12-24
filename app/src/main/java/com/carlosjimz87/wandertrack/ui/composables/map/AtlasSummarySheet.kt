@@ -465,8 +465,8 @@ private fun StatBlock(label: String, value: String, modifier: Modifier) {
 }
 
 /**
- * Every continent with a bar for its share of the visited countries and the count on the right;
- * continents with no visits are dimmed. Each row is announced as "Europe, 12 countries".
+ * Every continent with a bar for its visited share of that continent's catalog countries and the
+ * count on the right; continents with no visits are dimmed. Each row is announced as "Europe, 12 countries".
  */
 @Composable
 private fun ContinentBreakdown(continents: List<AtlasContinentUiModel>, modifier: Modifier) {
