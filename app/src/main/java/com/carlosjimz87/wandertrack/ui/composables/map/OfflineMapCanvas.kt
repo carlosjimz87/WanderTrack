@@ -146,7 +146,7 @@ fun OfflineMapCanvas(
 
     val markerImages = remember(visitedCities, density.density, density.fontScale, atlasColors) {
         visitedCities.associateWith { city ->
-            cityMarkerBitmap(city.name, density.density, density.fontScale, atlasColors.textPrimary, atlasColors.surfaceRaised).asImageBitmap()
+            cityMarkerBitmap(city.name, density.density, density.fontScale, atlasColors.cityLabelColors()).asImageBitmap()
         }
     }
     Box(Modifier.fillMaxSize().background(ocean)) {

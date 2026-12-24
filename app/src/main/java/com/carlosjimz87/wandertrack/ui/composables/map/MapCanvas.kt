@@ -210,7 +210,7 @@ fun MapCanvas(
             visitedCities.forEach { city ->
                 key(selectedCountryCode, city.name, city.latitude, city.longitude) {
                     val bitmap = remember(city.name, density.density, density.fontScale, atlasColors) {
-                        cityMarkerBitmap(city.name, density.density, density.fontScale, atlasColors.textPrimary, atlasColors.surfaceRaised)
+                        cityMarkerBitmap(city.name, density.density, density.fontScale, atlasColors.cityLabelColors())
                     }
                     val icon = remember(bitmap) { BitmapDescriptorFactory.fromBitmap(bitmap) }
                     Marker(
