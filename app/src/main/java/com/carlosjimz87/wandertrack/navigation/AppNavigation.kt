@@ -137,6 +137,7 @@ fun AppNavigation(
                 if (user != null) {
                     MapScreen(
                         userId = user.uid,
+                        avatarUrl = user.photoUrl?.toString(),
                         onProfileClick = {
                             Logger.d("NavLog -> Navigating to Profile")
                             controller.navigate(Screens.Profile)

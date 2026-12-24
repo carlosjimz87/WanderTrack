@@ -26,6 +26,7 @@ import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 fun ProfileAvatar(
     size: Dp = 48.dp,
     url: String? = null,
+    contentDescription: String? = stringResource(R.string.profile_avatar),
 ) {
     val colors = LocalAtlasColors.current
     val avatarRing = colors.travelVisited
@@ -33,7 +34,7 @@ fun ProfileAvatar(
     if (url != null) {
         AsyncImage(
             model = url,
-            contentDescription = stringResource(R.string.profile_avatar),
+            contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(size)
@@ -52,7 +53,7 @@ fun ProfileAvatar(
         ) {
             Icon(
                 imageVector = Icons.Outlined.Person,
-                contentDescription = stringResource(R.string.profile_avatar),
+                contentDescription = contentDescription,
                 tint = colors.textSecondary,
                 modifier = Modifier.size(size * 0.4f),
             )
