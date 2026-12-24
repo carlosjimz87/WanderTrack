@@ -7,13 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.carlosjimz87.wandertrack.ui.animation.clamp01
 import com.carlosjimz87.wandertrack.ui.animation.rememberReducedMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -22,8 +20,10 @@ import kotlinx.coroutines.launch
 
 /**
  * Expansion ([expansion], `p`) and post-open sequence ([sequenceMs], `q`) of the "Your atlas"
- * sheet. A single owner for both so dragging, reversing and interrupting work from the current
- * value: every move cancels the running animation and starts from where it is.
+ * sheet. The expansion and its gesture live in [sheet], shared with the country sheet; this
+ * class adds the sequence, which follows every change of `p` synchronously. Dragging, reversing
+ * and interrupting work from the current value: every move cancels the running animation and
+ * starts from where it is.
  *
  * Reading [expansion] or [sequenceMs] in composition recomposes every frame: read them in
  * layout, drawing or `graphicsLayer` lambdas, or through `derivedStateOf` thresholds.
@@ -37,70 +37,42 @@ class AtlasSheetState internal constructor(
     private val reducedMotion: () -> Boolean,
     initiallyExpanded: Boolean = false,
 ) {
-    var expansion: Float by mutableFloatStateOf(if (initiallyExpanded) 1f else 0f)
-        private set
     var sequenceMs: Float by mutableFloatStateOf(if (initiallyExpanded) AtlasSheetMotion.SEQUENCE_MS else 0f)
         private set
 
+    private var sequenceJob: Job? = null
+    private var zone = AtlasSheetMotion.sequenceZone(if (initiallyExpanded) 1f else 0f)
+
+    /** The drag and settle shared with the country sheet; `p` drives the sequence zone. */
+    val sheet = SheetExpansionState(scope, reducedMotion, initiallyExpanded, onExpansionChanged = ::onExpansion)
+
+    val expansion: Float get() = sheet.expansion
+
     /** Where the sheet is going or resting; drives the handle's announced state. */
-    var isExpanded: Boolean by mutableStateOf(initiallyExpanded)
-        private set
+    val isExpanded: Boolean get() = sheet.isExpanded
 
     /** Whether moves currently jump to their end; the stats then appear without rising. */
     internal val isReducedMotion: Boolean get() = reducedMotion()
 
-    private var settleJob: Job? = null
-    private var sequenceJob: Job? = null
-    private var zone = AtlasSheetMotion.sequenceZone(expansion)
-
     /** A finger is down and moving: whatever is animating stops where it is. */
-    fun onDragStart() {
-        settleJob?.cancel()
-    }
+    fun onDragStart() = sheet.onDragStart()
 
     /** [deltaFraction] of the drag range, positive upwards. Allowed with reduced motion. */
-    fun onDrag(deltaFraction: Float) {
-        moveTo(clamp01(expansion + deltaFraction))
-    }
+    fun onDrag(deltaFraction: Float) = sheet.onDrag(deltaFraction)
 
     /** Finger lifted with [velocityDpPerMs] (positive upwards). */
-    fun onDragStop(velocityDpPerMs: Float) {
-        settle(AtlasSheetMotion.shouldOpen(expansion, velocityDpPerMs), released = true)
-    }
+    fun onDragStop(velocityDpPerMs: Float) = sheet.onDragStop(velocityDpPerMs)
 
     /** Tap on the collapsed panel. */
-    fun expand() = settle(open = true, released = false)
+    fun expand() = sheet.expand()
 
     /** Tap on the handle. */
-    fun toggle() = settle(open = !isExpanded, released = false)
+    fun toggle() = sheet.toggle()
 
     /** Back to the collapsed line without animation, e.g. when a country takes the sheet. */
-    fun snapCollapsed() {
-        settleJob?.cancel()
-        isExpanded = false
-        moveTo(0f)
-    }
+    fun snapCollapsed() = sheet.snapCollapsed()
 
-    private fun settle(open: Boolean, released: Boolean) {
-        settleJob?.cancel()
-        isExpanded = open
-        val from = expansion
-        val to = if (open) 1f else 0f
-        if (reducedMotion()) {
-            moveTo(to)
-            return
-        }
-        if (from == to) return
-        settleJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val spec = tween<Float>(AtlasSheetMotion.settleMillis(from, open), easing = AtlasSheetMotion.settleEasing(released))
-            animate(from, to, animationSpec = spec) { value, _ -> moveTo(value) }
-            // Land exactly on the end so the sequence zone sees p = 1.
-            moveTo(to)
-        }
-    }
-
-    private fun moveTo(value: Float) {
-        expansion = value
+    private fun onExpansion(value: Float) {
         val next = AtlasSheetMotion.sequenceZone(value)
         if (next == zone) return
         zone = next
