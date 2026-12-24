@@ -3,10 +3,6 @@ package com.carlosjimz87.wandertrack.ui.composables.map
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +36,6 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
@@ -137,7 +132,7 @@ fun AtlasSummarySheet(
                         .coerceIn(constraints.minHeight, constraints.maxHeight)
                     layout(placeable.width, height) { placeable.place(0, 0) }
                 }
-                .then(if (empty) Modifier else Modifier.atlasGestures(state, metrics))
+                .then(if (empty) Modifier else Modifier.sheetDragGestures(state.sheet, { metrics.dragRangePx }, tapToExpand = true))
                 .navigationBarsPadding()
                 .padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
         ) {
@@ -166,28 +161,6 @@ fun AtlasSummarySheet(
 private class SheetMetrics {
     var dragRangePx: Float = 0f
     var peekPx: Int = -1
-}
-
-/** Vertical drag follows the finger 1:1; a tap on the collapsed panel opens it. */
-@Composable
-private fun Modifier.atlasGestures(state: AtlasSheetState, metrics: SheetMetrics): Modifier {
-    val density = LocalDensity.current
-    val draggableState = rememberDraggableState { deltaPx ->
-        // Screen y grows downwards; the expansion grows upwards.
-        if (metrics.dragRangePx > 0f) state.onDrag(-deltaPx / metrics.dragRangePx)
-    }
-    return this
-        .pointerInput(state) {
-            detectTapGestures { if (!state.isExpanded) state.expand() }
-        }
-        .draggable(
-            state = draggableState,
-            orientation = Orientation.Vertical,
-            onDragStarted = { state.onDragStart() },
-            onDragStopped = { velocityPxPerSecond ->
-                state.onDragStop(-velocityPxPerSecond / density.density / 1000f)
-            },
-        )
 }
 
 @Composable
