@@ -30,4 +30,8 @@ internal object MapTypography {
     val totalLabel = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 22.sp)
     val summary = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 18.sp)
     val footnote = TextStyle(fontFamily = PlexMono, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.2.sp)
+    /** Small mono label over an expanded atlas stat ("Most cities · 3"). */
+    val statLabel = TextStyle(fontFamily = PlexMono, fontSize = 12.sp, lineHeight = 16.sp)
+    /** Per-continent country count, right-aligned next to its bar. */
+    val continentCount = TextStyle(fontFamily = PlexMono, fontSize = 12.sp, lineHeight = 18.sp)
 }

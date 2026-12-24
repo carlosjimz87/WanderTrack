@@ -60,8 +60,35 @@ class AtlasStatsTest {
 
         assertEquals(1f, stats.citiesPerCountry, 1e-6f)
         assertEquals(
-            listOf(AtlasContinentUiModel("Europe", 2), AtlasContinentUiModel("Africa", 1)),
+            listOf(
+                AtlasContinentUiModel("Europe", 2, 2f / 4f),
+                AtlasContinentUiModel("Africa", 1, 1f / 4f),
+                AtlasContinentUiModel("Asia", 0, 0f),
+                AtlasContinentUiModel("North America", 0, 0f),
+                AtlasContinentUiModel("South America", 0, 0f),
+                AtlasContinentUiModel("Oceania", 0, 0f),
+            ),
             stats.continents,
         )
+    }
+
+    @Test
+    fun `breakdown lists the six continents, most visited first and the fixed order for ties`() {
+        val world = listOf(
+            Country("JP", "Japan", "Asia"),
+            Country("CL", "Chile", "South America"),
+            Country("AU", "Australia", "Oceania"),
+            Country("XS", "Open sea", "Seven seas (open ocean)"),
+        )
+        val stats = atlasStatsOf(world, setOf("JP", "CL", "AU", "XS"), emptyMap())
+
+        assertEquals(ATLAS_CONTINENTS.size, stats.continents.size)
+        assertEquals(
+            listOf("Asia", "South America", "Oceania", "Europe", "Africa", "North America"),
+            stats.continents.map { it.name },
+        )
+        // Bars are shares of all visited countries, including those outside the six continents.
+        assertEquals(0.25f, stats.continents.first().share, 1e-6f)
+        assertEquals(0f, stats.continents.last().share, 0f)
     }
 }

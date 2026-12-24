@@ -56,7 +56,11 @@ data class AtlasStatsUiModel(
 
 data class AtlasTopCountryUiModel(val name: String, val cities: Int)
 
-data class AtlasContinentUiModel(val name: String, val countries: Int)
+/** One row of the continent breakdown; [share] is its part of the visited countries (bar width). */
+data class AtlasContinentUiModel(val name: String, val countries: Int, val share: Float = 0f)
+
+/** Continents always listed by the atlas breakdown, in their order for equal counts. */
+internal val ATLAS_CONTINENTS = listOf("Europe", "Africa", "Asia", "North America", "South America", "Oceania")
 
 fun Country.toSheetUiModel(): CountrySheetUiModel = CountrySheetUiModel(
     code = code,
@@ -88,8 +92,9 @@ internal fun atlasSummaryOf(
 
 /**
  * Expanded atlas statistics from the loaded catalog and visit sets. The world share divides by
- * `catalog.size`; ties for the country with most cities and for continents are broken by name so
- * the panel does not reorder between identical states.
+ * `catalog.size`; ties for the country with most cities are broken by name so the panel does not
+ * reorder between identical states. The continent breakdown always lists the six [ATLAS_CONTINENTS]
+ * (other catalog regions such as open seas are not shown), most visited first.
  */
 internal fun atlasStatsOf(
     catalog: List<Country>,
@@ -103,12 +108,15 @@ internal fun atlasStatsOf(
         .map { (code, names) -> AtlasTopCountryUiModel(byCode[code]?.name ?: code, names.size) }
         .sortedWith(compareByDescending<AtlasTopCountryUiModel> { it.cities }.thenBy { it.name })
         .firstOrNull()
-    val continents = catalog.asSequence()
+    val counts = catalog.asSequence()
         .filter { it.code in visitedCountryCodes && it.continent.isNotBlank() }
         .groupingBy(Country::continent)
         .eachCount()
-        .map { (name, count) -> AtlasContinentUiModel(name, count) }
-        .sortedWith(compareByDescending<AtlasContinentUiModel> { it.countries }.thenBy { it.name })
+    val visited = visitedCountryCodes.size
+    // All six continents, most visited first; the stable sort keeps the fixed order for ties.
+    val continents = if (visited == 0) emptyList() else ATLAS_CONTINENTS
+        .map { name -> (counts[name] ?: 0).let { AtlasContinentUiModel(name, it, it.toFloat() / visited) } }
+        .sortedByDescending(AtlasContinentUiModel::countries)
     return AtlasStatsUiModel(
         worldFraction = if (catalog.isEmpty()) 0f else (visitedCountryCodes.size.toFloat() / catalog.size).coerceAtMost(1f),
         topCountry = top,

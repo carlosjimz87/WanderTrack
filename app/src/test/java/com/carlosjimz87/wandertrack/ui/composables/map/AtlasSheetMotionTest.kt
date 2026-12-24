@@ -106,6 +106,21 @@ class AtlasSheetMotionTest {
     }
 
     @Test
+    fun `a small share on the ring draws an arc at least twice as long as it is thick`() {
+        val length = 427f
+        val stroke = 12f
+        // 7 of 243 countries: the exact span would be shorter than the caps, i.e. a dot.
+        val segment = assertNotNull(AtlasSheetMotion.fillSegment(7f / 243f, length, stroke, 1f, SEQUENCE_MS))
+        assertEquals(stroke * AtlasSheetMotion.RING_MIN_BODY_STROKES, segment.endInclusive - segment.start, 1e-3f)
+        // Large enough shares keep their exact length.
+        val exact = assertNotNull(AtlasSheetMotion.fillSegment(0.25f, length, stroke, 1f, SEQUENCE_MS))
+        assertEquals(0.25f * length - stroke, exact.endInclusive - exact.start, 1e-3f)
+        // The minimum still grows with the colouring sequence.
+        val growing = assertNotNull(AtlasSheetMotion.fillSegment(7f / 243f, length, stroke, 1f, 590f))
+        assertEquals(stroke * AtlasSheetMotion.RING_MIN_BODY_STROKES * 0.5f, growing.endInclusive - growing.start, 1e-3f)
+    }
+
+    @Test
     fun `no fill while the line has emptied and the ring has not started`() {
         assertNull(AtlasSheetMotion.fillSegment(0.5f, 1000f, 18f, 0.4f, 0f))
         assertNull(AtlasSheetMotion.fillSegment(0.5f, 1000f, 18f, 1f, 300f))

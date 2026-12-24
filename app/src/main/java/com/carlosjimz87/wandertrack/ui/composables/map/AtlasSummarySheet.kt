@@ -12,13 +12,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -49,12 +52,14 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
@@ -66,6 +71,7 @@ import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.ui.animation.bend
 import com.carlosjimz87.wandertrack.ui.animation.mix
 import com.carlosjimz87.wandertrack.ui.preview.PreviewData
+import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasContinentUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasStatsUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasSummaryUiModel
 import java.util.Locale
@@ -406,7 +412,6 @@ private fun Modifier.statEntry(state: AtlasSheetState, index: Int): Modifier = g
 @Composable
 private fun AtlasStats(summary: AtlasSummaryUiModel, stats: AtlasStatsUiModel, state: AtlasSheetState) {
     val atlasColors = LocalAtlasColors.current
-    val resources = LocalResources.current
     val noValue = stringResource(R.string.map_atlas_no_value)
 
     // Repeats the progress the mark already announces: hidden from accessibility services.
@@ -430,55 +435,106 @@ private fun AtlasStats(summary: AtlasSummaryUiModel, stats: AtlasStatsUiModel, s
             textAlign = TextAlign.Center,
         )
     }
+    val top = stats.topCountry
     StatBlock(
-        kicker = stringResource(R.string.map_atlas_most_cities),
+        label = if (top != null) stringResource(R.string.map_atlas_most_cities_count, top.cities)
+        else stringResource(R.string.map_atlas_most_cities),
+        value = top?.name ?: noValue,
         modifier = Modifier.layoutId(ID_TOP).statEntry(state, 1),
-    ) {
-        val top = stats.topCountry
-        Text(top?.name ?: noValue, style = MapTypography.totalLabel, color = atlasColors.textPrimary)
-        if (top != null) Text(
-            text = resources.getQuantityString(R.plurals.map_atlas_cities, top.cities, top.cities),
-            style = MapTypography.summary,
-            color = atlasColors.textSecondary,
-        )
-    }
+    )
     StatBlock(
-        kicker = stringResource(R.string.map_atlas_cities_per_country),
+        label = stringResource(R.string.map_atlas_cities_per_country),
+        value = String.format(Locale.getDefault(), "%.1f", stats.citiesPerCountry),
         modifier = Modifier.layoutId(ID_RATIO).statEntry(state, 2),
-    ) {
-        Text(
-            text = String.format(Locale.getDefault(), "%.1f", stats.citiesPerCountry),
-            style = MapTypography.countryTitle,
-            color = atlasColors.textPrimary,
-        )
-    }
-    StatBlock(
-        kicker = stringResource(R.string.map_atlas_by_continent),
+    )
+    ContinentBreakdown(
+        continents = stats.continents,
         modifier = Modifier.layoutId(ID_CONTINENTS).statEntry(state, 3),
-    ) {
-        if (stats.continents.isEmpty()) Text(noValue, style = MapTypography.summary, color = atlasColors.textSecondary)
-        stats.continents.forEach { continent ->
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                Text(continent.name, style = MapTypography.summary, color = atlasColors.textPrimary, modifier = Modifier.weight(1f))
+    )
+}
+
+/** Mono label over a sans value, read as one item by accessibility services. */
+@Composable
+private fun StatBlock(label: String, value: String, modifier: Modifier) {
+    val atlasColors = LocalAtlasColors.current
+    Column(modifier.semantics(mergeDescendants = true) { }) {
+        Text(label, style = MapTypography.statLabel, color = atlasColors.textSecondary)
+        Spacer(Modifier.height(4.dp))
+        Text(value, style = MapTypography.totalLabel, color = atlasColors.textPrimary)
+    }
+}
+
+/**
+ * Every continent with a bar for its share of the visited countries and the count on the right;
+ * continents with no visits are dimmed. Each row is announced as "Europe, 12 countries".
+ */
+@Composable
+private fun ContinentBreakdown(continents: List<AtlasContinentUiModel>, modifier: Modifier) {
+    val atlasColors = LocalAtlasColors.current
+    val resources = LocalResources.current
+    Column(modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().semantics { heading() }) {
+            Text(
+                text = stringResource(R.string.map_atlas_by_continent),
+                style = MapTypography.kicker,
+                color = atlasColors.textSecondary,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.map_atlas_continent_header),
+                style = MapTypography.kicker,
+                color = atlasColors.textSecondary,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        continents.forEach { continent ->
+            val visited = continent.countries > 0
+            val description = stringResource(
+                R.string.map_atlas_continent_row,
+                continent.name,
+                resources.getQuantityString(R.plurals.map_atlas_continent_countries, continent.countries, continent.countries),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 32.dp)
+                    .clearAndSetSemantics { contentDescription = description },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    text = resources.getQuantityString(R.plurals.map_atlas_continent_countries, continent.countries, continent.countries),
+                    text = continent.name,
                     style = MapTypography.summary,
-                    color = atlasColors.textSecondary,
+                    color = if (visited) atlasColors.textPrimary else atlasColors.textSecondary,
+                    modifier = Modifier.width(CONTINENT_NAME_WIDTH),
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(CONTINENT_BAR_HEIGHT)
+                        .background(atlasColors.surfaceSunken, CircleShape),
+                ) {
+                    if (visited) Box(
+                        Modifier
+                            .fillMaxWidth(continent.share.coerceIn(0f, 1f))
+                            .fillMaxHeight()
+                            .background(atlasColors.textPrimary, CircleShape)
+                    )
+                }
+                Text(
+                    text = continent.countries.toString(),
+                    style = MapTypography.continentCount,
+                    fontWeight = if (visited) FontWeight.Bold else FontWeight.Normal,
+                    color = if (visited) atlasColors.textPrimary else atlasColors.textSecondary,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(min = 36.dp),
                 )
             }
         }
     }
 }
 
-/** Kicker and value read as one item by accessibility services. */
-@Composable
-private fun StatBlock(kicker: String, modifier: Modifier, content: @Composable () -> Unit) {
-    Column(modifier.semantics(mergeDescendants = true) { }) {
-        Text(kicker, style = MapTypography.kicker, color = LocalAtlasColors.current.textSecondary)
-        Spacer(Modifier.height(4.dp))
-        content()
-    }
-}
+private val CONTINENT_NAME_WIDTH = 116.dp
+private val CONTINENT_BAR_HEIGHT = 6.dp
 
 /** Previews jump to the final state: no frame clock runs in a static preview. */
 @Composable
