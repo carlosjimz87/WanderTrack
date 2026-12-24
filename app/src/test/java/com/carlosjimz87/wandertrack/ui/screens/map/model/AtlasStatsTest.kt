@@ -3,6 +3,7 @@ package com.carlosjimz87.wandertrack.ui.screens.map.model
 import com.carlosjimz87.wandertrack.domain.models.map.Country
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AtlasStatsTest {
@@ -61,8 +62,8 @@ class AtlasStatsTest {
         assertEquals(1f, stats.citiesPerCountry, 1e-6f)
         assertEquals(
             listOf(
-                AtlasContinentUiModel("Europe", 2, 2f / 4f),
-                AtlasContinentUiModel("Africa", 1, 1f / 4f),
+                AtlasContinentUiModel("Europe", 2, 1f),
+                AtlasContinentUiModel("Africa", 1, 1f),
                 AtlasContinentUiModel("Asia", 0, 0f),
                 AtlasContinentUiModel("North America", 0, 0f),
                 AtlasContinentUiModel("South America", 0, 0f),
@@ -87,8 +88,39 @@ class AtlasStatsTest {
             listOf("Asia", "South America", "Oceania", "Europe", "Africa", "North America"),
             stats.continents.map { it.name },
         )
-        // Bars are shares of all visited countries, including those outside the six continents.
-        assertEquals(0.25f, stats.continents.first().share, 1e-6f)
+        // Each bar is the visited part of its own continent; the open sea inflates none of them.
+        assertEquals(1f, stats.continents.first().share, 1e-6f)
         assertEquals(0f, stats.continents.last().share, 0f)
+    }
+
+    @Test
+    fun `continent bars divide by the catalog countries of each continent, like the world ring`() {
+        // Owner's case: 13 visited (12 in Europe, 1 in Africa) over a catalog of 51 + 53 + 146 others.
+        val europe = (1..51).map { Country("E$it", "Europe $it", "Europe") }
+        val africa = (1..53).map { Country("A$it", "Africa $it", "Africa") }
+        val others = (1..146).map { Country("O$it", "Other $it", if (it % 2 == 0) "Asia" else "Seven seas (open ocean)") }
+        val world = europe + africa + others
+        val visited = europe.take(12).map(Country::code).toSet() + "A1"
+
+        val stats = atlasStatsOf(world, visited, emptyMap())
+
+        assertEquals(13f / 250f, stats.worldFraction, 1e-6f)
+        val europeRow = stats.continents.first { it.name == "Europe" }
+        val africaRow = stats.continents.first { it.name == "Africa" }
+        assertEquals(12, europeRow.countries)
+        assertEquals(12f / 51f, europeRow.share, 1e-6f)
+        assertEquals(1, africaRow.countries)
+        assertEquals(1f / 53f, africaRow.share, 1e-6f)
+        assertEquals(0f, stats.continents.first { it.name == "Asia" }.share, 0f)
+    }
+
+    @Test
+    fun `continent bars ignore visits outside the catalog and continents missing from it`() {
+        val stats = atlasStatsOf(catalog, setOf("ES", "AQ", "XX"), emptyMap())
+
+        assertEquals(0.5f, stats.continents.first { it.name == "Europe" }.share, 1e-6f)
+        // No Oceania country in the catalog: an empty track instead of a division by zero.
+        assertEquals(AtlasContinentUiModel("Oceania", 0, 0f), stats.continents.first { it.name == "Oceania" })
+        stats.continents.forEach { assertTrue(it.name, it.share in 0f..1f) }
     }
 }

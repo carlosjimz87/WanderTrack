@@ -78,8 +78,8 @@ internal object PreviewData {
         topCountry = AtlasTopCountryUiModel("Spain", 5),
         citiesPerCountry = 17f / 13f,
         continents = listOf(
-            AtlasContinentUiModel("Europe", 12, 12f / 13f),
-            AtlasContinentUiModel("Africa", 1, 1f / 13f),
+            AtlasContinentUiModel("Europe", 12, 12f / 51f),
+            AtlasContinentUiModel("Africa", 1, 1f / 53f),
             AtlasContinentUiModel("Asia", 0),
             AtlasContinentUiModel("North America", 0),
             AtlasContinentUiModel("South America", 0),
