@@ -56,11 +56,11 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
-fun MapScreen(userId: String, onProfileClick: () -> Unit) {
+fun MapScreen(userId: String, onProfileClick: () -> Unit, avatarUrl: String? = null) {
     val viewModel: MapViewModel = koinViewModel { parametersOf(userId) }
     val uiState by viewModel.uiState.collectAsState()
     MapScreenContent(
-        uiState = uiState.toScreenUiState(), onProfileClick = onProfileClick,
+        uiState = uiState.toScreenUiState(), onProfileClick = onProfileClick, avatarUrl = avatarUrl,
         onRetryLoad = viewModel::retryLoad, onMapClick = { viewModel.onMapClick(it) },
         onUserMove = viewModel::notifyUserMovedMap, isSameCountrySelected = viewModel::isSameCountrySelected,
         onToggleCityVisited = viewModel::toggleCityVisited, onToggleCountryVisited = viewModel::toggleCountryVisited,
@@ -91,6 +91,7 @@ internal fun MapScreenContent(
     onUndoRemoval: (Long) -> Unit = {},
     onDismissRemoval: (Long) -> Unit = {},
     onDismissVisitError: () -> Unit = {},
+    avatarUrl: String? = null,
     cameraPositionState: CameraPositionState = rememberCameraPositionState {
         position = uiState.lastCameraPosition ?: CameraPosition.fromLatLngZoom(LatLng(0.0, 0.0), 2f)
     },
@@ -240,7 +241,7 @@ internal fun MapScreenContent(
                     onSearch = { uiState.searchResults.firstOrNull()?.let { focusManager.clearFocus(); onSelectCountry(it.code) } },
                 )
                 Spacer(Modifier.width(12.dp))
-                ProfileIconButton(onClick = onProfileClick)
+                ProfileIconButton(onClick = onProfileClick, avatarUrl = avatarUrl)
             }
             if (uiState.searchQuery.isNotBlank()) Surface(
                 shape = RoundedCornerShape(20.dp), color = colors.surfaceRaised, shadowElevation = 6.dp,
