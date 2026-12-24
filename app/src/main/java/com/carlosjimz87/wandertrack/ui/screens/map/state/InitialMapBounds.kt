@@ -6,11 +6,12 @@ import com.google.android.gms.maps.model.LatLngBounds
  * Missing geometry is a valid no-move case, rather than a bounds calculation still pending.
  */
 internal fun MapScreenUiState.initialMapBounds(): LatLngBounds? {
-    val codes = selectedCountry?.let { setOf(it.code) } ?: run {
+    val code = selectedCountry?.code ?: run {
         if (lastCameraPosition != null) return null
-        visitedCountryCodes
+        // The overview frames the visited region without outlier countries or territories.
+        return visitedRegionBounds(visitedCountryCodes, countryBorders)
     }
-    val points = codes.flatMap { countryBorders[it]?.polygons?.flatten().orEmpty() }
+    val points = countryBorders[code]?.polygons?.flatten().orEmpty()
     if (points.isEmpty()) return null
     return LatLngBounds.builder().apply { points.forEach { include(it) } }.build()
 }

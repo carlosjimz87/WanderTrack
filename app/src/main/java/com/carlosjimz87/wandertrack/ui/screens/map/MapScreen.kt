@@ -139,10 +139,12 @@ internal fun MapScreenContent(
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(colors.mapSea).semantics { testTagsAsResourceId = true }) {
         val maximumSheetHeight = if (citiesExpanded) maxHeight * 0.70f else
             minOf(maxHeight * 0.70f, (maxHeight - headerHeight - 12.dp).coerceAtLeast(100.dp))
+        val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         // Fixed camera padding is independent of row counts, filter contents and visit labels.
+        // The atlas uses its minimum peek so the initial frame is centred above the collapsed sheet.
         val cameraInset = if (uiState.selectedCountry != null) {
             if (citiesExpanded) maximumSheetHeight else minOf(280.dp, maximumSheetHeight)
-        } else 0.dp
+        } else minOf(AtlasSheetMotion.PEEK_DP.dp + navigationBarHeight, maximumSheetHeight)
         val selectionFrame = MapSelectionFrame(uiState.selectedCountry?.code, uiState.selectionRequest, citiesExpanded, cameraInset)
         LaunchedEffect(selectionFrame, isMapLoaded) {
             if (BuildConfig.OFFLINE_MAP || isPreview || !isMapLoaded) return@LaunchedEffect
@@ -156,7 +158,6 @@ internal fun MapScreenContent(
             }
         }
         val showAtlas = !coverMap && uiState.selectedCountry == null
-        val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val atlasOpenHeight = minOf(AtlasSheetMotion.OPEN_DP.dp + navigationBarHeight, maxHeight - headerHeight - 12.dp)
         // Extra height of the expanding atlas over its collapsed height, in px; read only in
         // graphicsLayer/offset lambdas so the map does not recompose while it moves.
