@@ -8,7 +8,8 @@ import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Below this sweep, in radians, the mark is drawn as a straight line. */
+/** Sweep, in radians, below which the mark is drawn as a straight line: 0.01 rad, i.e.
+ *  `u` < 0.01 / 2π ≈ 0.0016, so only the very first sliver of the bend stays straight. */
 private const val MIN_SWEEP = 0.01f
 
 /** `Path.arcTo` treats the sweep mod 360, so a full 360° would draw nothing; stop just short. */

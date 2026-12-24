@@ -12,6 +12,7 @@ import com.carlosjimz87.wandertrack.core.designsystem.theme.LocalAtlasColors
 import com.carlosjimz87.wandertrack.core.designsystem.theme.WanderTrackTheme
 import com.carlosjimz87.wandertrack.ui.composables.map.cityMarkerBitmap
 import com.carlosjimz87.wandertrack.ui.screens.map.MapScreenContent
+import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasStatsUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.model.AtlasSummaryUiModel
 import com.carlosjimz87.wandertrack.ui.screens.map.state.MapScreenUiState
 
@@ -23,7 +24,7 @@ internal fun MapStateFixtureScreen(fixture: String) {
     val state = when (fixture) {
         "loading" -> PreviewData.map.copy(isLoading = true)
         "error" -> base.copy(loadErrorMessage = "fixture-load-error")
-        "empty" -> PreviewData.map.copy(visitedCountryCodes = emptySet(), atlasSummary = AtlasSummaryUiModel())
+        "empty" -> PreviewData.map.copy(visitedCountryCodes = emptySet(), atlasSummary = AtlasSummaryUiModel(), atlasStats = AtlasStatsUiModel())
         "unvisited" -> base.copy(selectedCountry = country.copy(visited = false), visitedCountryCodes = base.visitedCountryCodes - "GB")
         else -> base
     }

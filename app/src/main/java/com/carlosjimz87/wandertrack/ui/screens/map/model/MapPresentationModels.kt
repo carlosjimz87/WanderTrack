@@ -43,6 +43,21 @@ data class AtlasSummaryUiModel(
     val worldPercent: Int = 0,
 )
 
+/**
+ * Breakdown revealed when the atlas sheet is expanded. [worldFraction] is the exact share of the
+ * loaded catalog (no fixed world total) and drives the progress line and ring.
+ */
+data class AtlasStatsUiModel(
+    val worldFraction: Float = 0f,
+    val topCountry: AtlasTopCountryUiModel? = null,
+    val citiesPerCountry: Float = 0f,
+    val continents: List<AtlasContinentUiModel> = emptyList(),
+)
+
+data class AtlasTopCountryUiModel(val name: String, val cities: Int)
+
+data class AtlasContinentUiModel(val name: String, val countries: Int)
+
 fun Country.toSheetUiModel(): CountrySheetUiModel = CountrySheetUiModel(
     code = code,
     name = name,
@@ -70,6 +85,37 @@ internal fun atlasSummaryOf(
         .count(),
     worldPercent = if (catalog.isEmpty()) 0 else (visitedCountryCodes.size * 100 / catalog.size).coerceAtMost(100),
 )
+
+/**
+ * Expanded atlas statistics from the loaded catalog and visit sets. The world share divides by
+ * `catalog.size`; ties for the country with most cities and for continents are broken by name so
+ * the panel does not reorder between identical states.
+ */
+internal fun atlasStatsOf(
+    catalog: List<Country>,
+    visitedCountryCodes: Set<String>,
+    visitedCities: Map<String, Set<String>>,
+): AtlasStatsUiModel {
+    val byCode = catalog.associateBy(Country::code)
+    val cities = visitedCities.values.sumOf { it.size }
+    val top = visitedCities.asSequence()
+        .filter { it.value.isNotEmpty() }
+        .map { (code, names) -> AtlasTopCountryUiModel(byCode[code]?.name ?: code, names.size) }
+        .sortedWith(compareByDescending<AtlasTopCountryUiModel> { it.cities }.thenBy { it.name })
+        .firstOrNull()
+    val continents = catalog.asSequence()
+        .filter { it.code in visitedCountryCodes && it.continent.isNotBlank() }
+        .groupingBy(Country::continent)
+        .eachCount()
+        .map { (name, count) -> AtlasContinentUiModel(name, count) }
+        .sortedWith(compareByDescending<AtlasContinentUiModel> { it.countries }.thenBy { it.name })
+    return AtlasStatsUiModel(
+        worldFraction = if (catalog.isEmpty()) 0f else (visitedCountryCodes.size.toFloat() / catalog.size).coerceAtMost(1f),
+        topCountry = top,
+        citiesPerCountry = if (visitedCountryCodes.isEmpty()) 0f else cities.toFloat() / visitedCountryCodes.size,
+        continents = continents,
+    )
+}
 
 private fun City.toRowUiModel() = CityRowUiModel(
     name = name,
